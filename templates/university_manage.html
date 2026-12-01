@@ -41,7 +41,9 @@
                     <td>{{ exam.duration_minutes }} min</td>
                     <td>{{ exam.total_marks }}</td>
                     <td>
-                        {% if exam.open_to_all %}
+                        {% if exam.access_mode == 'photos_only' %}
+                            <span class="badge badge-yellow">Uploaded Photos Only</span>
+                        {% elif exam.open_to_all %}
                             <span class="badge badge-blue">Open to All</span>
                         {% else %}
                             {{ exam.assigned_count }} student(s)
@@ -113,7 +115,9 @@
                     <td>{{ quiz.subject }}</td>
                     <td>{{ quiz.marks_per_question }}</td>
                     <td>
-                        {% if quiz.open_to_all %}
+                        {% if quiz.access_mode == 'photos_only' %}
+                            <span class="badge badge-yellow">Uploaded Photos Only</span>
+                        {% elif quiz.open_to_all %}
                             <span class="badge badge-blue">Open to All</span>
                         {% else %}
                             {{ quiz.assigned_count }} student(s)

@@ -34,8 +34,12 @@
         <hr class="section-hr">
         <h3>Who Can Take This Quiz?</h3>
         <div class="mode-toggle">
-            <label><input type="radio" name="assignment_mode" value="all" checked onchange="toggleAssignmentMode()"> Open to All My University Students (Recommended)</label>
-            <label><input type="radio" name="assignment_mode" value="specific" onchange="toggleAssignmentMode()"> Assign to Specific Students Only</label>
+            <label><input type="radio" name="assignment_mode" value="all" checked onchange="toggleAssignmentMode()"> All University Students (Everyone)</label>
+            <label><input type="radio" name="assignment_mode" value="assigned" onchange="toggleAssignmentMode()"> Only Assigned Students (Selected by Teacher)</label>
+            <label><input type="radio" name="assignment_mode" value="photos_only" onchange="toggleAssignmentMode()"> Only Uploaded Photos (Only Matching Uploaded Photos Can Enter)</label>
+        </div>
+        <div id="photosOnlyHint" class="alert alert-info hidden" style="margin-top:10px;">
+            <strong>Uploaded Photos Only:</strong> Only students whose live camera face matches the photos you upload below will be allowed to verify and take this quiz.
         </div>
         <div id="studentAssignmentList" class="hidden">
             <div class="form-group">

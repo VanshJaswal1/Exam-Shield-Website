@@ -313,12 +313,15 @@ def verify_student_face(
     threshold=LBPH_DISTANCE_THRESHOLD,
     target_type=None,
     target_id=None,
+    access_mode=None,
 ):
     """
-    Verify that the live captured face strictly matches a teacher-uploaded
-    authorized photo for this specific exam/quiz (or university-wide teacher pool
-    if no exam-specific photos were uploaded).
-    Combines LBPH distance with inner-face cosine similarity to prevent false accepts.
+    Verify that the live captured face matches an authorized photo for this assessment.
+    - access_mode == 'photos_only': ONLY exam/quiz-specific teacher_upload photos are accepted.
+    - access_mode == 'assigned' / 'all': exam/quiz-specific photos (if any) plus the student's
+      own registered reference/profile photos (and university pool when no exam-specific photos exist).
+    Evaluates each eligible reference photo independently with LBPH + inner-face cosine similarity
+    so one unmatched photo never shadows a valid match.
     """
     processed_face, err = analyze_image_and_extract_face(img_bgr, check_blur=True)
     if err:
@@ -330,10 +333,16 @@ def verify_student_face(
             "distance": None,
         }
 
-    # 1. Teacher-uploaded photos scoped to this specific exam/quiz
-    authorized_rows = []
+    if access_mode is None and target_type in ("exam", "quiz") and target_id is not None:
+        table = "exams" if target_type == "exam" else "quizzes"
+        mode_row = conn.execute(f"SELECT access_mode FROM {table} WHERE id = ?", (target_id,)).fetchone()
+        if mode_row and "access_mode" in mode_row.keys():
+            access_mode = mode_row["access_mode"]
+    access_mode = access_mode or "all"
+
+    exam_specific_rows = []
     if university_id is not None and target_type and target_id is not None:
-        authorized_rows = conn.execute(
+        exam_specific_rows = conn.execute(
             """
             SELECT id, student_id, face_label, image_path
             FROM face_references
@@ -346,31 +355,69 @@ def verify_student_face(
             (university_id, target_type, target_id),
         ).fetchall()
 
-    # 2. Otherwise use university teacher-uploaded pool + this student's stored reference photos
-    if not authorized_rows:
-        if university_id is not None:
-            authorized_rows = conn.execute(
-                """
-                SELECT id, student_id, face_label, image_path
-                FROM face_references
-                WHERE (university_id = ? AND source = 'teacher_upload' AND target_id IS NULL)
-                   OR student_id = ?
-                ORDER BY id ASC
-                """,
-                (university_id, student_id),
-            ).fetchall()
-        else:
-            authorized_rows = conn.execute(
-                """
-                SELECT id, student_id, face_label, image_path
-                FROM face_references
-                WHERE student_id = ?
-                ORDER BY id ASC
-                """,
-                (student_id,),
-            ).fetchall()
+    if access_mode == "photos_only":
+        authorized_rows = list(exam_specific_rows)
+        if not authorized_rows:
+            return {
+                "verified": False,
+                "status": "no_reference",
+                "camera_status": "Verification Failed",
+                "message": "No authorized photos have been uploaded for this assessment. Ask your teacher to upload authorized photos or request teacher permission.",
+                "distance": None,
+            }
+    else:
+        seen_ids = set()
+        authorized_rows = []
 
-    if not authorized_rows:
+        def add_rows(rows):
+            for r in rows:
+                if r["id"] not in seen_ids:
+                    seen_ids.add(r["id"])
+                    authorized_rows.append(r)
+
+        add_rows(exam_specific_rows)
+
+        # Always include this student's own stored face references so assigned/university students
+        # are not blocked if another person's photo was also uploaded to the assessment.
+        own_rows = conn.execute(
+            """
+            SELECT id, student_id, face_label, image_path
+            FROM face_references
+            WHERE student_id = ?
+            ORDER BY id ASC
+            """,
+            (student_id,),
+        ).fetchall()
+        add_rows(own_rows)
+
+        if not exam_specific_rows and university_id is not None:
+            pool_rows = conn.execute(
+                """
+                SELECT id, student_id, face_label, image_path
+                FROM face_references
+                WHERE university_id = ? AND source = 'teacher_upload' AND target_id IS NULL
+                ORDER BY id ASC
+                """,
+                (university_id,),
+            ).fetchall()
+            add_rows(pool_rows)
+
+    eligible_refs = []
+    other_student_refs_present = False
+    for row in authorized_rows:
+        if row["student_id"] is not None and int(row["student_id"]) != int(student_id):
+            other_student_refs_present = True
+            continue
+        abs_path = os.path.join(BASE_DIR, row["image_path"])
+        if os.path.exists(abs_path):
+            img = cv2.imread(abs_path, cv2.IMREAD_GRAYSCALE)
+            if img is not None:
+                if img.shape != FACE_SIZE:
+                    img = cv2.resize(img, FACE_SIZE, interpolation=cv2.INTER_AREA)
+                eligible_refs.append((row, img))
+
+    # Fallback to student's profile photo when allowed and no face_references were loaded
+    if not eligible_refs and access_mode != "photos_only":
         prof = conn.execute(
             "SELECT profile_photo_path FROM student_profiles WHERE student_id = ?",
             (student_id,),
@@ -379,102 +426,65 @@ def verify_student_face(
             prof_abs = os.path.join(BASE_DIR, prof["profile_photo_path"])
             if os.path.exists(prof_abs):
                 prof_bgr = cv2.imread(prof_abs)
-                prof_face, prof_err = analyze_image_and_extract_face(prof_bgr, check_blur=False)
+                prof_face, _ = analyze_image_and_extract_face(prof_bgr, check_blur=False)
                 if prof_face is not None:
-                    fallback_label = int(student_face_label or student_id)
-                    recognizer = cv2.face.LBPHFaceRecognizer_create(radius=1, neighbors=8, grid_x=8, grid_y=8)
-                    recognizer.train([prof_face], np.array([fallback_label], dtype=np.int32))
-                    _, distance = recognizer.predict(processed_face)
-                    distance = round(float(distance), 2)
-                    sim = compute_max_inner_cosine(prof_face, processed_face)
-                    if distance <= threshold and sim >= INNER_COSINE_THRESHOLD:
-                        return {
-                            "verified": True,
-                            "status": "verified",
-                            "camera_status": "Camera Working",
-                            "message": f"Identity Verified against Stored Profile Photo (distance: {distance}, similarity: {sim:.2f}).",
-                            "distance": distance,
-                        }
-                    return {
-                        "verified": False,
-                        "status": "mismatch",
-                        "camera_status": "Verification Failed",
-                        "message": "Identity Verification Failed. Captured face did not match your stored profile photograph.",
-                        "reason": "Captured face did not match stored profile photograph.",
-                        "distance": distance,
-                    }
+                    eligible_refs.append(({"id": None, "student_id": student_id}, prof_face))
 
+    if not eligible_refs:
+        if other_student_refs_present:
+            reason = "Authorized photos for this assessment belong to other registered students."
+            return {
+                "verified": False,
+                "status": "mismatch",
+                "camera_status": "Verification Failed",
+                "message": f"Identity Verification Failed. {reason}",
+                "reason": reason,
+                "distance": None,
+            }
         return {
             "verified": False,
             "status": "no_reference",
             "camera_status": "Verification Failed",
-            "message": "No stored photograph found for this student or exam. Ask your teacher to upload authorized photos or request teacher permission.",
+            "message": "No stored photograph found for this student or assessment. Ask your teacher to upload authorized photos or request teacher permission.",
             "distance": None,
         }
 
-    images = []
-    labels = []
-    loaded_refs = []
-    for row in authorized_rows:
-        abs_path = os.path.join(BASE_DIR, row["image_path"])
-        if os.path.exists(abs_path):
-            img = cv2.imread(abs_path, cv2.IMREAD_GRAYSCALE)
-            if img is not None:
-                if img.shape != FACE_SIZE:
-                    img = cv2.resize(img, FACE_SIZE, interpolation=cv2.INTER_AREA)
-                images.append(img)
-                labels.append(int(row["face_label"]))
-                loaded_refs.append((row, img))
+    best_match = None
+    min_distance = None
+    for _, ref_img in eligible_refs:
+        recognizer = cv2.face.LBPHFaceRecognizer_create(radius=1, neighbors=8, grid_x=8, grid_y=8)
+        recognizer.train([ref_img], np.array([0], dtype=np.int32))
+        _, dist = recognizer.predict(processed_face)
+        dist = round(float(dist), 2)
+        sim = compute_max_inner_cosine(ref_img, processed_face)
 
-    if not images:
-        return {
-            "verified": False,
-            "status": "no_reference",
-            "camera_status": "Verification Failed",
-            "message": "Authorized photo files could not be loaded. Ask your teacher to re-upload authorized photos.",
-            "distance": None,
-        }
+        if min_distance is None or dist < min_distance:
+            min_distance = dist
 
-    recognizer = cv2.face.LBPHFaceRecognizer_create(radius=1, neighbors=8, grid_x=8, grid_y=8)
-    recognizer.train(images, np.array(labels, dtype=np.int32))
+        if dist <= threshold and sim >= INNER_COSINE_THRESHOLD:
+            if best_match is None or (sim, -dist) > (best_match[1], -best_match[0]):
+                best_match = (dist, sim)
 
-    predicted_label, distance = recognizer.predict(processed_face)
-    distance = round(float(distance), 2)
-
-    matching_refs = [(row, img) for row, img in loaded_refs if int(row["face_label"]) == int(predicted_label)]
-
-    # If the matched authorized photo is linked to a specific student, ensure it belongs to THIS student
-    linked_student_ids = {row["student_id"] for row, _ in matching_refs if row["student_id"] is not None}
-    if linked_student_ids and student_id not in linked_student_ids:
-        return {
-            "verified": False,
-            "status": "mismatch",
-            "camera_status": "Verification Failed",
-            "message": "Identity Verification Failed. Captured face matched a different student's authorized photo.",
-            "reason": "Captured face matched a different student's authorized photo.",
-            "distance": distance,
-        }
-
-    best_cosine = max(
-        (compute_max_inner_cosine(ref_img, processed_face) for _, ref_img in matching_refs),
-        default=0.0,
-    )
-
-    if distance <= threshold and best_cosine >= INNER_COSINE_THRESHOLD:
+    if best_match is not None:
+        dist, sim = best_match
         return {
             "verified": True,
             "status": "verified",
             "camera_status": "Camera Working",
-            "message": f"Identity Verified against Teacher Authorized Photos (distance: {distance}, similarity: {best_cosine:.2f}).",
-            "distance": distance,
+            "message": f"Identity Verified (distance: {dist}, similarity: {sim:.2f}).",
+            "distance": dist,
         }
 
-    reason = "The captured face did not match any teacher-uploaded authorized photo for this exam."
+    reason = (
+        "The captured face did not match any uploaded authorized photo for this assessment."
+        if access_mode == "photos_only"
+        else "The captured face did not match your registered photo or authorized photos for this assessment."
+    )
     return {
         "verified": False,
         "status": "mismatch",
         "camera_status": "Verification Failed",
         "message": f"Identity Verification Failed. {reason}",
         "reason": reason,
-        "distance": distance,
+        "distance": min_distance,
     }

@@ -264,6 +264,25 @@ def create_app(db_path=None):
                 saved += 1
         return saved
 
+    def normalize_access_mode(raw_mode):
+        if raw_mode in ("assigned", "specific"):
+            return "assigned"
+        if raw_mode == "photos_only":
+            return "photos_only"
+        return "all"
+
+    def bump_verification_version(conn, target_type, target_id):
+        if target_type == "exam" and target_id is not None:
+            conn.execute(
+                "UPDATE exams SET verification_version = COALESCE(verification_version, 1) + 1 WHERE id = ?",
+                (target_id,),
+            )
+        elif target_type == "quiz" and target_id is not None:
+            conn.execute(
+                "UPDATE quizzes SET verification_version = COALESCE(verification_version, 1) + 1 WHERE id = ?",
+                (target_id,),
+            )
+
     def get_university_badge_counts(conn, university_id):
         alert_count = conn.execute(
             "SELECT COUNT(*) AS cnt FROM notifications WHERE university_id = ? AND status = 'New'",
@@ -1199,6 +1218,9 @@ def create_app(db_path=None):
                     errors.append(f"{photo.filename}: {msg}")
 
             if saved_count > 0:
+                if target_type and target_id is not None:
+                    bump_verification_version(conn, target_type, target_id)
+                    conn.commit()
                 flash(
                     f"Uploaded and trained {saved_count} authorized photo(s) for exam verification!",
                     "success",
@@ -1280,6 +1302,7 @@ def create_app(db_path=None):
         if os.path.exists(abs_path):
             os.remove(abs_path)
         conn.execute("DELETE FROM face_references WHERE id = ?", (ref_id,))
+        bump_verification_version(conn, ref["target_type"], ref["target_id"])
         conn.commit()
         train_lbph_model(conn)
         conn.close()
@@ -1363,16 +1386,17 @@ def create_app(db_path=None):
                     active_tab="create_exam",
                 )
 
-            open_to_all = 1 if (assignment_mode == "all" or not assigned_ids) else 0
+            access_mode = normalize_access_mode(assignment_mode)
+            open_to_all = 0 if access_mode == "assigned" else 1
             final_total_marks = total_marks_input if total_marks_input > 0 else computed_total
             ts = now_str()
             cur = conn.execute(
                 """
                 INSERT INTO exams (
                     university_id, teacher_id, exam_name, subject, description,
-                    exam_date, duration_minutes, total_marks, password_hash, open_to_all, status, created_at
+                    exam_date, duration_minutes, total_marks, password_hash, open_to_all, access_mode, status, created_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)
                 """,
                 (
                     university_id,
@@ -1385,6 +1409,7 @@ def create_app(db_path=None):
                     final_total_marks,
                     generate_password_hash(exam_password),
                     open_to_all,
+                    access_mode,
                     ts,
                 ),
             )
@@ -1500,15 +1525,16 @@ def create_app(db_path=None):
                     active_tab="create_quiz",
                 )
 
-            open_to_all = 1 if (assignment_mode == "all" or not assigned_ids) else 0
+            access_mode = normalize_access_mode(assignment_mode)
+            open_to_all = 0 if access_mode == "assigned" else 1
             ts = now_str()
             cur = conn.execute(
                 """
                 INSERT INTO quizzes (
                     university_id, teacher_id, student_creator_id, quiz_name,
-                    subject, password_hash, marks_per_question, is_practice, open_to_all, status, created_at
+                    subject, password_hash, marks_per_question, is_practice, open_to_all, access_mode, status, created_at
                 )
-                VALUES (?, ?, NULL, ?, ?, ?, ?, 0, ?, 'active', ?)
+                VALUES (?, ?, NULL, ?, ?, ?, ?, 0, ?, ?, 'active', ?)
                 """,
                 (
                     university_id,
@@ -1518,6 +1544,7 @@ def create_app(db_path=None):
                     generate_password_hash(quiz_password),
                     max(1, marks_per_question),
                     open_to_all,
+                    access_mode,
                     ts,
                 ),
             )
@@ -1828,9 +1855,11 @@ def create_app(db_path=None):
             status = request.form.get("status", "active").strip()
             if status not in ("active", "closed", "scheduled"):
                 status = "active"
-            assignment_mode = request.form.get("assignment_mode", "all")
+            default_mode = item["access_mode"] if "access_mode" in item.keys() and item["access_mode"] else ("all" if item["open_to_all"] else "assigned")
+            assignment_mode = request.form.get("assignment_mode", default_mode)
+            access_mode = normalize_access_mode(assignment_mode)
             assigned_ids = request.form.getlist("assigned_students")
-            open_to_all = 1 if (assignment_mode == "all" or not assigned_ids) else 0
+            open_to_all = 0 if access_mode == "assigned" else 1
             new_password = request.form.get("new_password", "").strip()
 
             if target_type == "exam":
@@ -1846,7 +1875,9 @@ def create_app(db_path=None):
                         """
                         UPDATE exams
                         SET exam_name=?, subject=?, description=?, exam_date=?,
-                            duration_minutes=?, total_marks=?, open_to_all=?, status=?, password_hash=?
+                            duration_minutes=?, total_marks=?, open_to_all=?, access_mode=?,
+                            verification_version = COALESCE(verification_version, 1) + 1,
+                            status=?, password_hash=?
                         WHERE id=?
                         """,
                         (
@@ -1857,6 +1888,7 @@ def create_app(db_path=None):
                             duration_minutes,
                             total_marks,
                             open_to_all,
+                            access_mode,
                             status,
                             generate_password_hash(new_password),
                             target_id,
@@ -1867,10 +1899,12 @@ def create_app(db_path=None):
                         """
                         UPDATE exams
                         SET exam_name=?, subject=?, description=?, exam_date=?,
-                            duration_minutes=?, total_marks=?, open_to_all=?, status=?
+                            duration_minutes=?, total_marks=?, open_to_all=?, access_mode=?,
+                            verification_version = COALESCE(verification_version, 1) + 1,
+                            status=?
                         WHERE id=?
                         """,
-                        (exam_name, subject, description, exam_date, duration_minutes, total_marks, open_to_all, status, target_id),
+                        (exam_name, subject, description, exam_date, duration_minutes, total_marks, open_to_all, access_mode, status, target_id),
                     )
                 conn.execute("DELETE FROM exam_assignments WHERE exam_id = ?", (target_id,))
                 if open_to_all == 0:
@@ -1891,13 +1925,25 @@ def create_app(db_path=None):
                 marks_per_q = request.form.get("marks_per_question", type=int) or item["marks_per_question"]
                 if new_password:
                     conn.execute(
-                        "UPDATE quizzes SET quiz_name=?, subject=?, marks_per_question=?, open_to_all=?, status=?, password_hash=? WHERE id=?",
-                        (quiz_name, subject, marks_per_q, open_to_all, status, generate_password_hash(new_password), target_id),
+                        """
+                        UPDATE quizzes
+                        SET quiz_name=?, subject=?, marks_per_question=?, open_to_all=?, access_mode=?,
+                            verification_version = COALESCE(verification_version, 1) + 1,
+                            status=?, password_hash=?
+                        WHERE id=?
+                        """,
+                        (quiz_name, subject, marks_per_q, open_to_all, access_mode, status, generate_password_hash(new_password), target_id),
                     )
                 else:
                     conn.execute(
-                        "UPDATE quizzes SET quiz_name=?, subject=?, marks_per_question=?, open_to_all=?, status=? WHERE id=?",
-                        (quiz_name, subject, marks_per_q, open_to_all, status, target_id),
+                        """
+                        UPDATE quizzes
+                        SET quiz_name=?, subject=?, marks_per_question=?, open_to_all=?, access_mode=?,
+                            verification_version = COALESCE(verification_version, 1) + 1,
+                            status=?
+                        WHERE id=?
+                        """,
+                        (quiz_name, subject, marks_per_q, open_to_all, access_mode, status, target_id),
                     )
                 conn.execute("DELETE FROM quiz_assignments WHERE quiz_id = ?", (target_id,))
                 if open_to_all == 0:
@@ -1913,9 +1959,28 @@ def create_app(db_path=None):
                                     (target_id, sid, now_str()),
                                 )
 
+            # Delete any existing assessment-specific authorized photos unchecked/marked for removal
+            delete_photo_ids = [int(pid) for pid in request.form.getlist("delete_photo_ids") if pid.isdigit()]
+            if delete_photo_ids:
+                for pid in delete_photo_ids:
+                    ref = conn.execute(
+                        "SELECT id, image_path FROM face_references WHERE id = ? AND university_id = ? AND target_type = ? AND target_id = ?",
+                        (pid, university_id, target_type, target_id),
+                    ).fetchone()
+                    if ref:
+                        abs_path = os.path.join(BASE_DIR, ref["image_path"])
+                        if os.path.exists(abs_path):
+                            os.remove(abs_path)
+                        conn.execute("DELETE FROM face_references WHERE id = ?", (pid,))
+                train_lbph_model(conn)
+
             conn.commit()
+            uploaded_count = save_assessment_uploaded_photos(
+                conn, request.files.getlist("authorized_photos"), university_id, session["teacher_id"], target_type, target_id
+            )
             conn.close()
-            flash(f"{target_type.capitalize()} updated successfully.", "success")
+            photo_note = f" Added {uploaded_count} authorized photo(s)." if uploaded_count else ""
+            flash(f"{target_type.capitalize()} updated successfully.{photo_note}", "success")
             return redirect(url_for("university_manage"))
 
         students = conn.execute(
@@ -1931,6 +1996,16 @@ def create_app(db_path=None):
                 "SELECT student_id FROM quiz_assignments WHERE quiz_id = ?", (target_id,)
             ).fetchall()
         assigned_set = {r["student_id"] for r in assigned_rows}
+        exam_photos = conn.execute(
+            """
+            SELECT id, photo_label, created_at
+            FROM face_references
+            WHERE university_id = ? AND source = 'teacher_upload' AND target_type = ? AND target_id = ?
+            ORDER BY id DESC
+            """,
+            (university_id, target_type, target_id),
+        ).fetchall()
+        current_mode = item["access_mode"] if "access_mode" in item.keys() and item["access_mode"] else ("all" if item["open_to_all"] else "assigned")
         alert_count, perm_count = get_university_badge_counts(conn, university_id)
         conn.close()
 
@@ -1940,6 +2015,8 @@ def create_app(db_path=None):
             item=item,
             students=students,
             assigned_set=assigned_set,
+            exam_photos=exam_photos,
+            current_mode=current_mode,
             alert_count=alert_count,
             perm_count=perm_count,
             active_tab="manage",
@@ -2204,7 +2281,8 @@ def create_app(db_path=None):
 
         conn.close()
 
-        lock_key = f"wrong_face_{student_id}_{target_type}_{target_id}"
+        v_ver = item["verification_version"] if "verification_version" in item.keys() and item["verification_version"] else 1
+        lock_key = f"wrong_face_{student_id}_{target_type}_{target_id}_v{v_ver}"
         attempts = session.get(lock_key, 0)
         locked_out = attempts >= MAX_WRONG_FACE_ATTEMPTS
 
@@ -2245,7 +2323,8 @@ def create_app(db_path=None):
             conn.close()
             return jsonify({"verified": False, "message": "This assessment is already completed."}), 400
 
-        lock_key = f"wrong_face_{student_id}_{target_type}_{target_id}"
+        v_ver = item["verification_version"] if "verification_version" in item.keys() and item["verification_version"] else 1
+        lock_key = f"wrong_face_{student_id}_{target_type}_{target_id}_v{v_ver}"
         attempts = session.get(lock_key, 0)
         if attempts >= MAX_WRONG_FACE_ATTEMPTS:
             conn.close()
@@ -2265,6 +2344,7 @@ def create_app(db_path=None):
         image_data = payload.get("image_data", "")
         img_bgr = decode_base64_image(image_data)
 
+        access_mode = item["access_mode"] if "access_mode" in item.keys() and item["access_mode"] else ("all" if item["open_to_all"] else "assigned")
         result = verify_student_face(
             student["id"],
             student["face_label"],
@@ -2273,6 +2353,7 @@ def create_app(db_path=None):
             university_id=item["university_id"],
             target_type=target_type,
             target_id=target_id,
+            access_mode=access_mode,
         )
 
         if result["verified"]:

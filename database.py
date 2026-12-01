@@ -154,6 +154,8 @@ def init_db(db_path=None):
             total_marks INTEGER NOT NULL,
             password_hash TEXT NOT NULL,
             open_to_all INTEGER NOT NULL DEFAULT 1,
+            access_mode TEXT NOT NULL DEFAULT 'all',
+            verification_version INTEGER NOT NULL DEFAULT 1,
             status TEXT NOT NULL DEFAULT 'active',
             created_at TEXT NOT NULL,
             FOREIGN KEY (university_id) REFERENCES universities(id) ON DELETE CASCADE,
@@ -171,6 +173,8 @@ def init_db(db_path=None):
             marks_per_question INTEGER NOT NULL DEFAULT 1,
             is_practice INTEGER NOT NULL DEFAULT 0,
             open_to_all INTEGER NOT NULL DEFAULT 1,
+            access_mode TEXT NOT NULL DEFAULT 'all',
+            verification_version INTEGER NOT NULL DEFAULT 1,
             status TEXT NOT NULL DEFAULT 'active',
             created_at TEXT NOT NULL,
             FOREIGN KEY (university_id) REFERENCES universities(id) ON DELETE CASCADE,
@@ -331,10 +335,20 @@ def init_db(db_path=None):
     exam_cols = [r["name"] for r in conn.execute("PRAGMA table_info(exams)").fetchall()]
     if "open_to_all" not in exam_cols:
         conn.execute("ALTER TABLE exams ADD COLUMN open_to_all INTEGER NOT NULL DEFAULT 1")
+    if "access_mode" not in exam_cols:
+        conn.execute("ALTER TABLE exams ADD COLUMN access_mode TEXT NOT NULL DEFAULT 'all'")
+        conn.execute("UPDATE exams SET access_mode = CASE WHEN open_to_all = 0 THEN 'assigned' ELSE 'all' END")
+    if "verification_version" not in exam_cols:
+        conn.execute("ALTER TABLE exams ADD COLUMN verification_version INTEGER NOT NULL DEFAULT 1")
 
     quiz_cols = [r["name"] for r in conn.execute("PRAGMA table_info(quizzes)").fetchall()]
     if "open_to_all" not in quiz_cols:
         conn.execute("ALTER TABLE quizzes ADD COLUMN open_to_all INTEGER NOT NULL DEFAULT 1")
+    if "access_mode" not in quiz_cols:
+        conn.execute("ALTER TABLE quizzes ADD COLUMN access_mode TEXT NOT NULL DEFAULT 'all'")
+        conn.execute("UPDATE quizzes SET access_mode = CASE WHEN open_to_all = 0 THEN 'assigned' ELSE 'all' END")
+    if "verification_version" not in quiz_cols:
+        conn.execute("ALTER TABLE quizzes ADD COLUMN verification_version INTEGER NOT NULL DEFAULT 1")
 
     face_cols_info = conn.execute("PRAGMA table_info(face_references)").fetchall()
     face_cols = [r["name"] for r in face_cols_info]

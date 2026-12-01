@@ -46,6 +46,13 @@ function addQuestionBlock(containerId, includeMarks) {
 function toggleAssignmentMode() {
     const mode = document.querySelector('input[name="assignment_mode"]:checked');
     const list = document.getElementById("studentAssignmentList");
-    if (!list || !mode) return;
-    list.classList.toggle("hidden", mode.value === "all");
+    const photoHint = document.getElementById("photosOnlyHint");
+    if (!mode) return;
+    const isAssigned = mode.value === "assigned" || mode.value === "specific";
+    if (list) {
+        list.classList.toggle("hidden", !isAssigned);
+    }
+    if (photoHint) {
+        photoHint.classList.toggle("hidden", mode.value !== "photos_only");
+    }
 }
