@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Manage Exams & Quizzes – ExamShield India{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Manage Exams &amp; Quizzes</h2>
+    <p>View, edit, or delete your exams and quizzes. See student results below.</p>
+</div>
+
+<!-- ===== EXAMS TABLE ===== -->
+<div class="card" style="margin-bottom:2rem;">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">📋 Created Exams</h3>
+        <a href="{{ url_for('university_create_exam') }}" class="btn btn-primary btn-sm">+ New Exam</a>
+    </div>
+
+    {% if exams %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Exam Name</th>
+                    <th>Subject</th>
+                    <th>Date</th>
+                    <th>Duration</th>
+                    <th>Total Marks</th>
+                    <th>Assigned</th>
+                    <th>Attempts</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for exam in exams %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ exam.exam_name }}</strong></td>
+                    <td>{{ exam.subject }}</td>
+                    <td>{{ exam.exam_date or 'Not set' }}</td>
+                    <td>{{ exam.duration_minutes }} min</td>
+                    <td>{{ exam.total_marks }}</td>
+                    <td>
+                        {% if exam.open_to_all %}
+                            <span class="badge badge-blue">Open to All</span>
+                        {% else %}
+                            {{ exam.assigned_count }} student(s)
+                        {% endif %}
+                    </td>
+                    <td>{{ exam.attempt_count }}</td>
+                    <td>
+                        {% if exam.status == 'active' %}
+                            <span class="badge badge-green">Active</span>
+                        {% elif exam.status == 'closed' %}
+                            <span class="badge badge-red">Closed</span>
+                        {% else %}
+                            <span class="badge badge-yellow">Scheduled</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if exam.attempt_count == 0 %}
+                            <a href="{{ url_for('university_edit_assessment', target_type='exam', target_id=exam.id) }}"
+                               class="btn btn-secondary btn-sm">Edit</a>
+                            <form method="POST"
+                                  action="{{ url_for('university_delete_assessment', target_type='exam', target_id=exam.id) }}"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Delete exam &quot;{{ exam.exam_name }}&quot;? This cannot be undone.');">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        {% else %}
+                            <span style="color:#888;font-size:0.85rem;">Locked ({{ exam.attempt_count }} attempt{{ 's' if exam.attempt_count != 1 }})</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No exams created yet. <a href="{{ url_for('university_create_exam') }}">Create your first exam →</a></p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ===== QUIZZES TABLE ===== -->
+<div class="card" style="margin-bottom:2rem;">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">📝 Created Quizzes</h3>
+        <a href="{{ url_for('university_create_quiz') }}" class="btn btn-primary btn-sm">+ New Quiz</a>
+    </div>
+
+    {% if quizzes %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Quiz Name</th>
+                    <th>Subject</th>
+                    <th>Marks / Q</th>
+                    <th>Assigned</th>
+                    <th>Attempts</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for quiz in quizzes %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ quiz.quiz_name }}</strong></td>
+                    <td>{{ quiz.subject }}</td>
+                    <td>{{ quiz.marks_per_question }}</td>
+                    <td>
+                        {% if quiz.open_to_all %}
+                            <span class="badge badge-blue">Open to All</span>
+                        {% else %}
+                            {{ quiz.assigned_count }} student(s)
+                        {% endif %}
+                    </td>
+                    <td>{{ quiz.attempt_count }}</td>
+                    <td>
+                        {% if quiz.status == 'active' %}
+                            <span class="badge badge-green">Active</span>
+                        {% elif quiz.status == 'closed' %}
+                            <span class="badge badge-red">Closed</span>
+                        {% else %}
+                            <span class="badge badge-yellow">Scheduled</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if quiz.attempt_count == 0 %}
+                            <a href="{{ url_for('university_edit_assessment', target_type='quiz', target_id=quiz.id) }}"
+                               class="btn btn-secondary btn-sm">Edit</a>
+                            <form method="POST"
+                                  action="{{ url_for('university_delete_assessment', target_type='quiz', target_id=quiz.id) }}"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Delete quiz &quot;{{ quiz.quiz_name }}&quot;?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        {% else %}
+                            <span style="color:#888;font-size:0.85rem;">Locked ({{ quiz.attempt_count }} attempt{{ 's' if quiz.attempt_count != 1 }})</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No quizzes created yet. <a href="{{ url_for('university_create_quiz') }}">Create your first quiz →</a></p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ===== STUDENT RESULTS TABLE ===== -->
+<div class="card">
+    <div class="card-header">
+        <h3 style="margin:0;">📊 Student Results</h3>
+    </div>
+
+    {% if results %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student Name</th>
+                    <th>Roll Number</th>
+                    <th>Exam / Quiz</th>
+                    <th>Type</th>
+                    <th>Marks</th>
+                    <th>Percentage</th>
+                    <th>Status</th>
+                    <th>Completed At</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in results %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ r.student_name }}</td>
+                    <td>{{ r.roll_number }}</td>
+                    <td>{{ r.title }}</td>
+                    <td>
+                        <span class="badge {% if r.target_type == 'exam' %}badge-blue{% else %}badge-green{% endif %}">
+                            {{ r.target_type | capitalize }}
+                        </span>
+                    </td>
+                    <td>{{ r.marks_obtained }} / {{ r.total_marks }}</td>
+                    <td>
+                        {% set pct = ((r.marks_obtained / r.total_marks) * 100) | round(1) if r.total_marks > 0 else 0 %}
+                        <strong style="color:{% if pct >= 60 %}green{% elif pct >= 35 %}orange{% else %}red{% endif %};">
+                            {{ pct }}%
+                        </strong>
+                    </td>
+                    <td>
+                        {% if r.completion_status == 'completed' %}
+                            <span class="badge badge-green">Completed</span>
+                        {% else %}
+                            <span class="badge badge-yellow">{{ r.completion_status | capitalize }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ r.completed_at[:16] if r.completed_at else '—' }}</td>
+                    <td>
+                        <a href="{{ url_for('view_result', result_id=r.id) }}" class="btn btn-secondary btn-sm">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No student results yet. Results will appear here after students complete exams or quizzes.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

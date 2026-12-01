@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ target_type|capitalize }} - ExamShield India{% endblock %}
+{% block container_class %}narrow-container{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Edit {{ target_type|capitalize }}</h2>
+    <p class="helper-text">You can edit assessment details and assigned students before any student attempts it.</p>
+
+    <form method="POST">
+        {% if target_type == 'exam' %}
+            <div class="form-group">
+                <label>Exam Name</label>
+                <input type="text" name="exam_name" class="form-control" value="{{ item['exam_name'] }}" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" name="subject" class="form-control" value="{{ item['subject'] }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Exam Date</label>
+                    <input type="date" name="exam_date" class="form-control" value="{{ item['exam_date'] }}" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Duration (Minutes)</label>
+                    <input type="number" name="duration_minutes" class="form-control" value="{{ item['duration_minutes'] }}" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Total Marks</label>
+                    <input type="number" name="total_marks" class="form-control" value="{{ item['total_marks'] }}" min="1" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="2">{{ item['description'] or '' }}</textarea>
+            </div>
+        {% else %}
+            <div class="form-group">
+                <label>Quiz Name</label>
+                <input type="text" name="quiz_name" class="form-control" value="{{ item['quiz_name'] }}" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" name="subject" class="form-control" value="{{ item['subject'] }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Marks Per Question</label>
+                    <input type="number" name="marks_per_question" class="form-control" value="{{ item['marks_per_question'] }}" min="1" required>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status" class="form-control">
+                    <option value="active" {% if item['status'] == 'active' %}selected{% endif %}>Active</option>
+                    <option value="scheduled" {% if item['status'] == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                    <option value="closed" {% if item['status'] == 'closed' %}selected{% endif %}>Closed</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>New Entry Password (leave blank to keep existing)</label>
+                <input type="password" name="new_password" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Assigned Students</label>
+            <div class="checkbox-list">
+                {% for st in students %}
+                    <label>
+                        <input type="checkbox" name="assigned_students" value="{{ st['id'] }}" {% if st['id'] in assigned_set %}checked{% endif %}>
+                        {{ st['full_name'] }} ({{ st['roll_number'] }} - {{ st['email'] }})
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{{ url_for('university_dashboard') }}#manage-assessments" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

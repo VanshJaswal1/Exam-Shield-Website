@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Books & Notes - ExamShield India{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Books &amp; Notes</h2>
+</div>
+
+<div class="card">
+    <p class="helper-text">This section is reserved for future support for adding, uploading, buying, or selling study books and notes.</p>
+    {% if books_notes %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Title</th><th>Subject</th><th>Type</th></tr></thead>
+                <tbody>
+                    {% for item in books_notes %}
+                    <tr><td>{{ item['title'] }}</td><td>{{ item['subject'] }}</td><td>{{ item['listing_type'] }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info" style="margin-bottom:0;">No books or notes available yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

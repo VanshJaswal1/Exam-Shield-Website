@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - ExamShield India{% endblock %}
+{% block container_class %}narrow-container{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="exam-header">
+        <div>
+            <h2 style="margin-bottom:4px;">{{ title }}</h2>
+            <p class="helper-text" style="margin:0;">
+                Student: <strong>{{ student['full_name'] }}</strong> ({{ student['identity_number'] }})
+                {% if is_practice %}<span class="badge badge-blue">Practice Quiz</span>{% endif %}
+            </p>
+        </div>
+        <div class="timer-box">
+            Time Left: <span id="countdownTimer">{{ duration_minutes }}:00</span>
+        </div>
+    </div>
+</div>
+
+<form method="POST" action="{{ submit_url }}" id="examForm">
+    {% if questions %}
+        {% for q in questions %}
+        <div class="card question-slide {% if not loop.first %}hidden{% endif %}" data-index="{{ loop.index0 }}">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>Question {{ loop.index }} of {{ questions|length }}</strong>
+                <span class="badge badge-gray">{{ q['marks'] }} Mark{{ 's' if q['marks'] > 1 else '' }}</span>
+            </div>
+            <p style="font-size:1.05rem; font-weight:600;">{{ q['question_text'] }}</p>
+
+            <label class="option-label">
+                <input type="radio" name="question_{{ q['id'] }}" value="A"> A. {{ q['option_a'] }}
+            </label>
+            <label class="option-label">
+                <input type="radio" name="question_{{ q['id'] }}" value="B"> B. {{ q['option_b'] }}
+            </label>
+            <label class="option-label">
+                <input type="radio" name="question_{{ q['id'] }}" value="C"> C. {{ q['option_c'] }}
+            </label>
+            <label class="option-label">
+                <input type="radio" name="question_{{ q['id'] }}" value="D"> D. {{ q['option_d'] }}
+            </label>
+        </div>
+        {% endfor %}
+
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+                <button type="button" id="prevBtn" class="btn btn-secondary" disabled>Previous</button>
+                <button type="button" id="nextBtn" class="btn btn-outline">Next</button>
+            </div>
+            <button type="submit" id="submitExamBtn" class="btn btn-primary" onclick="return confirm('Submit your answers now? You cannot re-attempt after submission.');">Submit {{ 'Quiz' if target_type == 'quiz' else 'Exam' }}</button>
+        </div>
+    {% else %}
+        <div class="card">
+            <p>No questions found in this assessment.</p>
+        </div>
+    {% endif %}
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const slides = Array.from(document.querySelectorAll(".question-slide"));
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    let currentIndex = 0;
+
+    function showSlide(idx) {
+        slides.forEach((s, i) => {
+            s.classList.toggle("hidden", i !== idx);
+        });
+        if (prevBtn) prevBtn.disabled = idx === 0;
+        if (nextBtn) nextBtn.disabled = idx >= slides.length - 1;
+    }
+
+    if (prevBtn) {
+        prevBtn.addEventListener("click", function() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                showSlide(currentIndex);
+            }
+        });
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener("click", function() {
+            if (currentIndex < slides.length - 1) {
+                currentIndex++;
+                showSlide(currentIndex);
+            }
+        });
+    }
+
+    // Countdown timer
+    let remainingSeconds = {{ duration_minutes|int }} * 60;
+    const timerEl = document.getElementById("countdownTimer");
+    const formEl = document.getElementById("examForm");
+
+    function updateTimer() {
+        const mins = Math.floor(remainingSeconds / 60);
+        const secs = remainingSeconds % 60;
+        timerEl.textContent = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+        if (remainingSeconds <= 0) {
+            clearInterval(timerInterval);
+            formEl.submit();
+            return;
+        }
+        remainingSeconds--;
+    }
+
+    const timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+})();
+</script>
+{% endblock %}

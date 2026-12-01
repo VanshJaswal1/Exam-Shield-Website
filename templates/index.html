@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}ExamShield India - Home{% endblock %}
+
+{% block content %}
+<div class="hero-box">
+    <h1>ExamShield India</h1>
+    <p>Biometric Student Examination Portal for Indian Colleges and Universities</p>
+</div>
+
+<div class="grid-2">
+    <div class="card role-card">
+        <h2>Join as Student</h2>
+        <p>Register with your Indian college details, capture a live webcam photograph, attempt assigned exams or quizzes with biometric verification, and check your results.</p>
+        <div class="role-actions">
+            <a href="{{ url_for('student_register') }}" class="btn btn-primary btn-lg">Join as Student (Register)</a>
+            <a href="{{ url_for('student_login') }}" class="btn btn-outline btn-lg">Student Login</a>
+        </div>
+    </div>
+
+    <div class="card role-card">
+        <h2>Join as University</h2>
+        <p>Register your Indian university or college department, upload student reference photographs, create password-protected exams and quizzes, and monitor verification alerts.</p>
+        <div class="role-actions">
+            <a href="{{ url_for('university_register') }}" class="btn btn-primary btn-lg">Join as University (Register)</a>
+            <a href="{{ url_for('university_login') }}" class="btn btn-outline btn-lg">University Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

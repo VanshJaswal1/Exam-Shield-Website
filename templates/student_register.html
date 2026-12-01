@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Student Registration - ExamShield India{% endblock %}
+{% block container_class %}narrow-container{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Student Registration (India Only)</h2>
+    <p class="helper-text">This portal is exclusively for students studying in Indian colleges and universities.</p>
+
+    <form method="POST" enctype="multipart/form-data" id="studentRegisterForm">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" class="form-control" value="{{ form_data.get('full_name', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ form_data.get('email', '') }}" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="phone">Indian Phone Number (+91)</label>
+                <input type="text" id="phone" name="phone" class="form-control" placeholder="+919876543210" value="{{ form_data.get('phone', '+91') }}" required>
+                <div class="helper-text">Enter +91 followed by a valid 10-digit Indian mobile number.</div>
+            </div>
+            <div class="form-group">
+                <label for="roll_number">Student Roll Number</label>
+                <input type="text" id="roll_number" name="roll_number" class="form-control" value="{{ form_data.get('roll_number', '') }}" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="state">State / Union Territory of India</label>
+                <select id="state" name="state" class="form-control" required>
+                    <option value="">-- Select Indian State / UT --</option>
+                    {% for st in states %}
+                        <option value="{{ st }}" {% if form_data.get('state') == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="university_name">University or College Name</label>
+                <input type="text" id="university_name" name="university_name" list="universityList" class="form-control" value="{{ form_data.get('university_name', '') }}" placeholder="Type or choose university" required>
+                <datalist id="universityList">
+                    {% for u in universities %}
+                        <option value="{{ u['name'] }}">{{ u['name'] }} ({{ u['state'] }})</option>
+                    {% endfor %}
+                </datalist>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="course">Course or Degree</label>
+                <input type="text" id="course" name="course" class="form-control" placeholder="e.g., B.Tech, BCA, B.Sc" value="{{ form_data.get('course', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="branch">Branch or Department</label>
+                <input type="text" id="branch" name="branch" class="form-control" placeholder="e.g., Computer Science" value="{{ form_data.get('branch', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="semester">Year or Semester</label>
+                <input type="text" id="semester" name="semester" class="form-control" placeholder="e.g., Semester 6" value="{{ form_data.get('semester', '') }}" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" minlength="6" required>
+            </div>
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="6" required>
+            </div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;">
+
+        <h3>Identity Proof & Live Webcam Photograph</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="identity_proof_type">Identity Proof Type</label>
+                <select id="identity_proof_type" name="identity_proof_type" class="form-control" required>
+                    <option value="">-- Select Demo ID Type --</option>
+                    <option value="College ID Card">College ID Card (Demo)</option>
+                    <option value="Masked Aadhaar Demo">Masked Aadhaar (Last 4 Digits Only - Demo)</option>
+                    <option value="PAN Card Demo">PAN Card (Demo)</option>
+                    <option value="Passport Demo">Indian Passport (Demo)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="identity_proof_ref">Demo ID Reference / Last 4 Digits</label>
+                <input type="text" id="identity_proof_ref" name="identity_proof_ref" class="form-control" placeholder="e.g., DEMO-1234 (Do NOT enter full Aadhaar)" value="{{ form_data.get('identity_proof_ref', '') }}">
+                <div class="helper-text">For privacy, never enter full Aadhaar numbers. Only demo IDs or last 4 digits are stored.</div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="demo_doc">Upload Demo Identity Document (PNG, JPG, or PDF)</label>
+            <input type="file" id="demo_doc" name="demo_doc" class="form-control" accept=".png,.jpg,.jpeg,.pdf" required>
+            <div class="helper-text">Stored privately for demonstration only and never exposed publicly.</div>
+        </div>
+
+        <div class="consent-box">
+            <label>
+                <input type="checkbox" name="consent" id="consent" value="yes" required>
+                <span>
+                    <strong>Biometric &amp; Document Consent:</strong> I consent to ExamShield India collecting my live webcam photograph and demo identity document solely for college-level biometric examination verification.
+                </span>
+            </label>
+        </div>
+
+        <div class="webcam-box">
+            <p id="camMsg" class="helper-text">Click "Start Camera" to capture your live photograph.</p>
+            <video id="regVideo" autoplay playsinline class="hidden"></video>
+            <img id="regPreview" alt="Captured preview" class="hidden">
+            <canvas id="regCanvas" class="hidden"></canvas>
+            <input type="hidden" name="live_photo_data" id="livePhotoData">
+
+            <div style="margin-top:12px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                <button type="button" id="startCamBtn" class="btn btn-outline btn-sm">Start Camera</button>
+                <button type="button" id="captureBtn" class="btn btn-primary btn-sm hidden">Capture Photograph</button>
+                <button type="button" id="retakeBtn" class="btn btn-secondary btn-sm hidden">Retake Photograph</button>
+            </div>
+        </div>
+
+        <div style="margin-top:18px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Register Student Account</button>
+            <a href="{{ url_for('student_login') }}">Already registered? Student Login</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const startBtn = document.getElementById("startCamBtn");
+    const captureBtn = document.getElementById("captureBtn");
+    const retakeBtn = document.getElementById("retakeBtn");
+    const video = document.getElementById("regVideo");
+    const preview = document.getElementById("regPreview");
+    const canvas = document.getElementById("regCanvas");
+    const photoInput = document.getElementById("livePhotoData");
+    const camMsg = document.getElementById("camMsg");
+    let stream = null;
+
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            video.srcObject = stream;
+            video.classList.remove("hidden");
+            preview.classList.add("hidden");
+            captureBtn.classList.remove("hidden");
+            retakeBtn.classList.add("hidden");
+            startBtn.classList.add("hidden");
+            camMsg.textContent = "Camera is active. Position your face clearly and click Capture Photograph.";
+        } catch (err) {
+            camMsg.textContent = "Unable to access webcam: " + err.message + ". Please allow camera access.";
+        }
+    }
+
+    startBtn.addEventListener("click", startCamera);
+
+    captureBtn.addEventListener("click", function() {
+        if (!video.videoWidth) return;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        photoInput.value = dataUrl;
+        preview.src = dataUrl;
+        preview.classList.remove("hidden");
+        video.classList.add("hidden");
+        captureBtn.classList.add("hidden");
+        retakeBtn.classList.remove("hidden");
+        camMsg.textContent = "Photograph captured! Preview looks good? Otherwise click Retake Photograph.";
+    });
+
+    retakeBtn.addEventListener("click", function() {
+        photoInput.value = "";
+        preview.classList.add("hidden");
+        video.classList.remove("hidden");
+        captureBtn.classList.remove("hidden");
+        retakeBtn.classList.add("hidden");
+        camMsg.textContent = "Camera is active. Click Capture Photograph when ready.";
+    });
+
+    document.getElementById("studentRegisterForm").addEventListener("submit", function(e) {
+        if (!photoInput.value) {
+            e.preventDefault();
+            alert("Please start your camera and capture a live photograph before submitting.");
+        }
+    });
+})();
+</script>
+{% endblock %}

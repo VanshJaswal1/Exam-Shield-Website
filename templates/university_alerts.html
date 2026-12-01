@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Exam Alerts – ExamShield India{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>🚨 Exam Alerts &amp; Verification Notifications</h2>
+    <p>These alerts appear when a student's face does not match during biometric verification.</p>
+</div>
+
+<div id="alert-container">
+{% if notifications %}
+    {% for n in notifications %}
+    <div class="notif-card notif-{{ 'red' if n.status == 'New' else ('yellow' if n.status == 'Viewed' else 'green') }}"
+         id="notif-{{ n.id }}">
+        <div class="notif-header">
+            <div>
+                <strong>{{ n.student_name }}</strong>
+                <span style="color:#666;font-size:0.9rem;margin-left:0.5rem;">
+                    Roll: {{ n.roll_number or 'N/A' }} &nbsp;|&nbsp; ID: {{ n.identity_number or 'N/A' }}
+                </span>
+            </div>
+            <span class="badge {% if n.status == 'New' %}badge-red{% elif n.status == 'Viewed' %}badge-yellow{% else %}badge-green{% endif %}">
+                {{ n.status }}
+            </span>
+        </div>
+
+        <div class="notif-body">
+            <p>
+                <strong>Exam / Quiz:</strong> {{ n.target_name or '—' }}<br>
+                <strong>Branch / Dept:</strong> {{ n.branch or '—' }} &nbsp;|&nbsp;
+                <strong>University:</strong> {{ n.university_name or '—' }}<br>
+                <strong>Reason:</strong> {{ n.reason or n.message or 'Face mismatch during biometric verification.' }}<br>
+                <strong>Failed Attempts:</strong> {{ n.attempt_count or 1 }}<br>
+                <strong>Portal Status:</strong> {{ n.portal_status or 'Unknown' }}<br>
+                <strong>Time:</strong> {{ n.updated_at[:16] if n.updated_at else '—' }}
+            </p>
+        </div>
+
+        <div class="notif-actions">
+            {% if n.status == 'New' %}
+            <form method="POST" action="{{ url_for('update_notification_status', notif_id=n.id) }}"
+                  style="display:inline;">
+                <input type="hidden" name="status" value="Viewed">
+                <button type="submit" class="btn btn-secondary btn-sm">Mark Viewed</button>
+            </form>
+            {% endif %}
+            {% if n.status in ('New', 'Viewed') %}
+            <form method="POST" action="{{ url_for('update_notification_status', notif_id=n.id) }}"
+                  style="display:inline;">
+                <input type="hidden" name="status" value="Resolved">
+                <button type="submit" class="btn btn-primary btn-sm">Mark Resolved</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state" id="no-alerts-msg">
+        <p>✅ No alerts at this time. All student verifications are passing.</p>
+    </div>
+{% endif %}
+</div>
+
+<div style="margin-top:1rem;text-align:right;">
+    <small id="last-updated" style="color:#888;">Auto-refreshes every 4 seconds.</small>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ---- simple HTML escaping helper ----
+function esc(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function statusBadge(status) {
+    var cls = status === 'New' ? 'badge-red'
+            : status === 'Viewed' ? 'badge-yellow'
+            : 'badge-green';
+    return '<span class="badge ' + cls + '">' + esc(status) + '</span>';
+}
+
+function borderClass(status) {
+    return status === 'New' ? 'notif-red'
+         : status === 'Viewed' ? 'notif-yellow'
+         : 'notif-green';
+}
+
+function buildCard(n) {
+    var actions = '';
+    if (n.status === 'New') {
+        actions += '<form method="POST" action="/university/notifications/' + n.id + '/status" style="display:inline;">'
+                 + '<input type="hidden" name="status" value="Viewed">'
+                 + '<button type="submit" class="btn btn-secondary btn-sm">Mark Viewed</button></form> ';
+    }
+    if (n.status === 'New' || n.status === 'Viewed') {
+        actions += '<form method="POST" action="/university/notifications/' + n.id + '/status" style="display:inline;">'
+                 + '<input type="hidden" name="status" value="Resolved">'
+                 + '<button type="submit" class="btn btn-primary btn-sm">Mark Resolved</button></form>';
+    }
+
+    return '<div class="notif-card ' + borderClass(n.status) + '" id="notif-' + n.id + '">'
+         + '<div class="notif-header">'
+         + '<div><strong>' + esc(n.student_name) + '</strong>'
+         + '<span style="color:#666;font-size:0.9rem;margin-left:0.5rem;">Roll: ' + esc(n.roll_number) + ' &nbsp;|&nbsp; ID: ' + esc(n.identity_number) + '</span></div>'
+         + statusBadge(n.status)
+         + '</div>'
+         + '<div class="notif-body"><p>'
+         + '<strong>Exam / Quiz:</strong> ' + esc(n.target_name) + '<br>'
+         + '<strong>Branch / Dept:</strong> ' + esc(n.branch) + ' &nbsp;|&nbsp; <strong>University:</strong> ' + esc(n.university_name) + '<br>'
+         + '<strong>Reason:</strong> ' + esc(n.reason || n.message) + '<br>'
+         + '<strong>Failed Attempts:</strong> ' + (n.attempt_count || 1) + '<br>'
+         + '<strong>Portal Status:</strong> ' + esc(n.portal_status) + '<br>'
+         + '<strong>Time:</strong> ' + esc((n.updated_at || '').substring(0, 16))
+         + '</p></div>'
+         + '<div class="notif-actions">' + actions + '</div>'
+         + '</div>';
+}
+
+function pollAlerts() {
+    fetch('/api/university/notifications')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            var container = document.getElementById('alert-container');
+            var noMsg = document.getElementById('no-alerts-msg');
+            var notifs = data.notifications || [];
+
+            if (notifs.length === 0) {
+                if (!noMsg) {
+                    container.innerHTML = '<div class="empty-state" id="no-alerts-msg"><p>✅ No alerts at this time. All student verifications are passing.</p></div>';
+                }
+            } else {
+                var html = '';
+                notifs.forEach(function(n) {
+                    html += buildCard(n);
+                });
+                container.innerHTML = html;
+            }
+
+            // Update navbar badge count in page title area
+            var newCount = notifs.filter(function(n) { return n.status === 'New'; }).length;
+            var permCount = (data.permission_requests || []).filter(function(p) { return p.status === 'Pending'; }).length;
+            document.title = (newCount > 0 ? '(' + newCount + ') ' : '') + 'Exam Alerts – ExamShield India';
+
+            var ts = new Date().toLocaleTimeString('en-IN');
+            document.getElementById('last-updated').textContent = 'Last updated: ' + ts;
+        })
+        .catch(function() {
+            // silently ignore network errors during polling
+        });
+}
+
+// Poll every 4 seconds
+setInterval(pollAlerts, 4000);
+</script>
+{% endblock %}

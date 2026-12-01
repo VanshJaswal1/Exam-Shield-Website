@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Authorized Exam Photos - ExamShield India{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Authorized Exam Photos</h2>
+</div>
+
+<div class="card">
+    <h3>Upload Authorized Photos</h3>
+    <p class="helper-text">
+        Upload <strong>one or many photographs</strong> of people who are authorized to take exams for your university.
+        You can link photos to a specific student, or leave unlinked as a general authorized pool.
+        The LBPH face recognizer is retrained automatically after each upload.
+    </p>
+
+    <form method="POST" action="{{ url_for('university_photos') }}" enctype="multipart/form-data">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Select Authorized Photos <span style="color:#dc2626;">*</span></label>
+                <input type="file" name="photos" class="form-control" accept=".jpg,.jpeg,.png" multiple required>
+                <div class="helper-text">Select multiple files at once using Ctrl+Click. PNG or JPG format only.</div>
+            </div>
+            <div class="form-group">
+                <label>For Specific Exam / Quiz (Recommended)</label>
+                <select name="assessment_target" class="form-control">
+                    <option value="">— All University Exams &amp; Quizzes —</option>
+                    {% for ex in exams %}
+                        <option value="exam:{{ ex['id'] }}">Exam: {{ ex['exam_name'] }} ({{ ex['subject'] }})</option>
+                    {% endfor %}
+                    {% for qz in quizzes %}
+                        <option value="quiz:{{ qz['id'] }}">Quiz: {{ qz['quiz_name'] }} ({{ qz['subject'] }})</option>
+                    {% endfor %}
+                </select>
+                <div class="helper-text">Only students matching photos uploaded for that exam will be permitted to take it.</div>
+            </div>
+            <div class="form-group">
+                <label>Link to a Specific Student (Optional)</label>
+                <select name="student_id" class="form-control">
+                    <option value="">— Unlinked (Authorized Pool for Exam) —</option>
+                    {% for st in students %}
+                        <option value="{{ st['id'] }}">{{ st['full_name'] }} (Roll: {{ st['roll_number'] }})</option>
+                    {% endfor %}
+                </select>
+                <div class="helper-text">Link to one student, or leave unlinked as the authorized pool for the selected exam.</div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Upload &amp; Train Face Recognizer</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Uploaded Authorized Photos ({{ uploaded_photos|length }})</h3>
+    {% if uploaded_photos %}
+        <div class="photo-grid">
+            {% for ref in uploaded_photos %}
+            <div class="photo-card">
+                <img src="{{ url_for('face_reference_photo', ref_id=ref['id']) }}" alt="Face ref" onerror="this.style.background='#1e293b';">
+                <div class="photo-label">
+                    {% if ref['target_exam_name'] %}
+                        <span class="badge badge-green" style="font-size:0.68rem;">Exam: {{ ref['target_exam_name'][:14] }}</span><br>
+                    {% elif ref['target_quiz_name'] %}
+                        <span class="badge badge-green" style="font-size:0.68rem;">Quiz: {{ ref['target_quiz_name'][:14] }}</span><br>
+                    {% endif %}
+                    {% if ref['student_name'] %}
+                        <span class="badge badge-blue" style="font-size:0.68rem;">{{ ref['student_name'][:14] }}</span><br>
+                    {% else %}
+                        <span class="badge badge-orange" style="font-size:0.68rem;">Pool Photo</span><br>
+                    {% endif %}
+                    {{ (ref['photo_label'] or ref['image_path'].split('/')[-1])[:18] }}
+                </div>
+                <form method="POST" action="{{ url_for('university_delete_photo', ref_id=ref['id']) }}" style="margin-top:5px;" onsubmit="return confirm('Remove this authorized photo?');">
+                    <button type="submit" class="btn btn-danger btn-sm" style="font-size:0.7rem; padding:3px 8px;">Remove</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info" style="margin-bottom:0;">No authorized photos uploaded yet. Upload photos above so students can be verified during exams.</div>
+    {% endif %}
+</div>
+{% endblock %}

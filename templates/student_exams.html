@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}My Exams - ExamShield India{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>My Exams</h2>
+    <a href="{{ url_for('exam_entry', target_type='exam') }}" class="btn btn-primary">Enter an Exam</a>
+</div>
+
+<div class="card">
+    {% if assigned_exams %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Exam Name</th>
+                        <th>Subject</th>
+                        <th>Exam Date</th>
+                        <th>Duration</th>
+                        <th>Total Marks</th>
+                        <th>Status</th>
+                        <th>Your Result</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in assigned_exams %}
+                    <tr>
+                        <td><strong>{{ e['exam_name'] }}</strong></td>
+                        <td>{{ e['subject'] }}</td>
+                        <td>{{ e['exam_date'] }}</td>
+                        <td>{{ e['duration_minutes'] }} mins</td>
+                        <td>{{ e['total_marks'] }}</td>
+                        <td>
+                            {% if e['attempt_status'] == 'completed' %}
+                                <span class="badge badge-green">Completed</span>
+                            {% elif e['exam_status'] == 'active' %}
+                                <span class="badge badge-blue">Available</span>
+                            {% else %}
+                                <span class="badge badge-gray">{{ e['exam_status']|capitalize }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if e['result_id'] %}
+                                <strong>{{ e['marks_obtained'] }}/{{ e['res_total'] }}</strong>
+                                <span class="helper-text">({{ e['percentage'] }}%)</span>
+                            {% else %}
+                                <span class="helper-text">–</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if e['attempt_status'] == 'completed' %}
+                                <a href="{{ url_for('view_result', result_id=e['result_id']) }}" class="btn btn-secondary btn-sm">View Result</a>
+                            {% elif e['exam_status'] == 'active' %}
+                                <a href="{{ url_for('exam_entry', target_type='exam', target_id=e['id']) }}" class="btn btn-primary btn-sm">Enter Exam</a>
+                            {% else %}
+                                <span class="badge badge-gray">Closed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info" style="margin-bottom:0;">No examinations have been assigned to you yet. Your teacher will assign exams after creating them.</div>
+    {% endif %}
+</div>
+{% endblock %}

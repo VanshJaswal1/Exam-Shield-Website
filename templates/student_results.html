@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My Results - ExamShield India{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Check Results</h2>
+</div>
+
+<div class="card">
+    {% if results %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Subject</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Correct</th>
+                        <th>Wrong</th>
+                        <th>Completed At</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in results %}
+                    <tr>
+                        <td><strong>{{ r['title'] }}</strong></td>
+                        <td><span class="badge badge-blue">{{ r['target_type']|capitalize }}</span></td>
+                        <td>{{ r['subject'] }}</td>
+                        <td><strong>{{ r['marks_obtained'] }}/{{ r['total_marks'] }}</strong></td>
+                        <td>
+                            {% if r['percentage'] >= 60 %}
+                                <span style="color:#16a34a; font-weight:700;">{{ r['percentage'] }}%</span>
+                            {% elif r['percentage'] >= 40 %}
+                                <span style="color:#d97706; font-weight:700;">{{ r['percentage'] }}%</span>
+                            {% else %}
+                                <span style="color:#dc2626; font-weight:700;">{{ r['percentage'] }}%</span>
+                            {% endif %}
+                        </td>
+                        <td><span style="color:#16a34a; font-weight:600;">{{ r['correct_answers'] }}</span></td>
+                        <td><span style="color:#dc2626; font-weight:600;">{{ r['wrong_answers'] }}</span></td>
+                        <td><span class="helper-text">{{ r['completed_at'] }}</span></td>
+                        <td><a href="{{ url_for('view_result', result_id=r['id']) }}" class="btn btn-secondary btn-sm">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info" style="margin-bottom:0;">No completed exam or quiz results yet. Complete an exam or quiz to see your results here.</div>
+    {% endif %}
+</div>
+{% endblock %}

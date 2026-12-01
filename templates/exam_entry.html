@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Exam Entry - ExamShield India{% endblock %}
+{% block container_class %}narrow-container{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Exam / Quiz Entry Verification</h2>
+    <p class="helper-text">Enter the exact exam or quiz name and password provided by your teacher to proceed to biometric identity verification.</p>
+
+    <form method="POST" action="{{ url_for('exam_entry') }}">
+        <div class="form-group">
+            <label for="target_type">Assessment Type</label>
+            <select id="target_type" name="target_type" class="form-control">
+                <option value="exam" {% if prefill_type == 'exam' %}selected{% endif %}>Exam</option>
+                <option value="quiz" {% if prefill_type == 'quiz' %}selected{% endif %}>Quiz</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="target_name">Exam or Quiz Name</label>
+            <input type="text" id="target_name" name="target_name" class="form-control" value="{{ prefill_name }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="target_password">Exam or Quiz Password</label>
+            <input type="password" id="target_password" name="target_password" class="form-control" required>
+        </div>
+
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px;">
+            <button type="submit" class="btn btn-primary">Verify Entry &amp; Proceed</button>
+            <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

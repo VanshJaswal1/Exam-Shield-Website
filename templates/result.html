@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Result - ExamShield India{% endblock %}
+{% block container_class %}narrow-container{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Assessment Result</h2>
+    <p><strong>Student Name:</strong> {{ result['student_name'] }} ({{ result['identity_number'] }})</p>
+    <p><strong>Exam / Quiz Name:</strong> {{ result['title'] }} ({{ result['subject'] }})</p>
+    <p><strong>Completion Status:</strong> <span class="badge badge-green">{{ result['completion_status'] }}</span></p>
+    <p><strong>Completed At:</strong> {{ result['completed_at'] }}</p>
+
+    <div class="grid-3" style="margin-top:18px;">
+        <div class="card" style="background-color:#eff6ff; text-align:center; margin-bottom:0;">
+            <div class="helper-text">Marks Obtained</div>
+            <div style="font-size:1.6rem; font-weight:700; color:#1e3a8a;">{{ result['marks_obtained'] }} / {{ result['total_marks'] }}</div>
+        </div>
+        <div class="card" style="background-color:#f0fdf4; text-align:center; margin-bottom:0;">
+            <div class="helper-text">Percentage</div>
+            <div style="font-size:1.6rem; font-weight:700; color:#166534;">{{ result['percentage'] }}%</div>
+        </div>
+        <div class="card" style="background-color:#f8fafc; text-align:center; margin-bottom:0;">
+            <div class="helper-text">Correct / Wrong</div>
+            <div style="font-size:1.4rem; font-weight:700;">
+                <span style="color:#16a34a;">{{ result['correct_answers'] }}</span> /
+                <span style="color:#dc2626;">{{ result['wrong_answers'] }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top:20px;">
+        <a href="{{ dashboard_url }}" class="btn btn-primary">Return to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

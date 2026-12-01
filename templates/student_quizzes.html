@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}My Quizzes - ExamShield India{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>My Quizzes</h2>
+    <a href="{{ url_for('exam_entry', target_type='quiz') }}" class="btn btn-primary">Enter a Quiz</a>
+</div>
+
+<div class="card">
+    {% if assigned_quizzes %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Quiz Name</th>
+                        <th>Subject</th>
+                        <th>Availability</th>
+                        <th>Status</th>
+                        <th>Your Score</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in assigned_quizzes %}
+                    <tr>
+                        <td><strong>{{ q['quiz_name'] }}</strong></td>
+                        <td>{{ q['subject'] }}</td>
+                        <td><span class="badge badge-blue">{{ q['quiz_status']|capitalize }}</span></td>
+                        <td>
+                            {% if q['attempt_status'] == 'completed' %}
+                                <span class="badge badge-green">Completed</span>
+                            {% else %}
+                                <span class="badge badge-yellow">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if q['result_id'] %}
+                                <strong>{{ q['marks_obtained'] }}/{{ q['res_total'] }}</strong>
+                                <span class="helper-text">({{ q['percentage'] }}%)</span>
+                            {% else %}
+                                <span class="helper-text">–</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if q['attempt_status'] == 'completed' %}
+                                <a href="{{ url_for('view_result', result_id=q['result_id']) }}" class="btn btn-secondary btn-sm">View Result</a>
+                            {% elif q['quiz_status'] == 'active' %}
+                                <a href="{{ url_for('exam_entry', target_type='quiz', target_id=q['id']) }}" class="btn btn-primary btn-sm">Enter Quiz</a>
+                            {% else %}
+                                <span class="badge badge-gray">Unavailable</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info" style="margin-bottom:0;">No teacher-assigned quizzes yet. Your teacher will assign quizzes after creating them.</div>
+    {% endif %}
+</div>
+{% endblock %}

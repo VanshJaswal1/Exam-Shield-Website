@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}University Login - ExamShield India{% endblock %}
+{% block container_class %}narrow-container{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>University / Teacher Login</h2>
+    <p class="helper-text">Log in to access student management, exam creation, and live verification alerts.</p>
+
+    <form method="POST">
+        <div class="form-group">
+            <label for="email">University Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control" required>
+        </div>
+
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px;">
+            <button type="submit" class="btn btn-primary">Login as University</button>
+            <a href="{{ url_for('university_register') }}">New university? Register here</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

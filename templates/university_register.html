@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}University Registration - ExamShield India{% endblock %}
+{% block container_class %}narrow-container{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>University / Teacher Registration (India Only)</h2>
+    <p class="helper-text">Create a university administrator or teacher account to manage students, reference photographs, exams, and verification alerts.</p>
+
+    <form method="POST">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="university_name">University or College Name</label>
+                <input type="text" id="university_name" name="university_name" class="form-control" value="{{ form_data.get('university_name', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="state">State / Union Territory of India</label>
+                <select id="state" name="state" class="form-control" required>
+                    <option value="">-- Select Indian State / UT --</option>
+                    {% for st in states %}
+                        <option value="{{ st }}" {% if form_data.get('state') == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="email">University Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ form_data.get('email', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number (+91)</label>
+                <input type="text" id="phone" name="phone" class="form-control" placeholder="+919876543210" value="{{ form_data.get('phone', '+91') }}" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="department">Department</label>
+                <input type="text" id="department" name="department" class="form-control" placeholder="e.g., Computer Science & Engineering" value="{{ form_data.get('department', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="teacher_name">Teacher or Administrator Name</label>
+                <input type="text" id="teacher_name" name="teacher_name" class="form-control" value="{{ form_data.get('teacher_name', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="designation">Designation</label>
+                <input type="text" id="designation" name="designation" class="form-control" placeholder="e.g., Assistant Professor" value="{{ form_data.get('designation', '') }}" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" minlength="6" required>
+            </div>
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="6" required>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px;">
+            <button type="submit" class="btn btn-primary">Register University Account</button>
+            <a href="{{ url_for('university_login') }}">Already registered? University Login</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

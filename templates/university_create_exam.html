@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Create Exam - ExamShield India{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Create Exam</h2>
+    <a href="{{ url_for('university_manage') }}" class="btn btn-secondary btn-sm">View All Exams</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="{{ url_for('university_create_exam') }}" id="createExamForm" enctype="multipart/form-data">
+        <h3 style="margin-top:0;">Exam Details</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Exam Name <span style="color:#dc2626;">*</span></label>
+                <input type="text" name="exam_name" class="form-control" placeholder="e.g., Mid-Semester Mathematics Exam" required>
+            </div>
+            <div class="form-group">
+                <label>Subject <span style="color:#dc2626;">*</span></label>
+                <input type="text" name="subject" class="form-control" placeholder="e.g., Mathematics" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Exam Date <span style="color:#dc2626;">*</span></label>
+                <input type="date" name="exam_date" class="form-control" value="{{ today_date }}" required>
+            </div>
+            <div class="form-group">
+                <label>Duration (Minutes) <span style="color:#dc2626;">*</span></label>
+                <input type="number" name="duration_minutes" class="form-control" value="30" min="1" required>
+            </div>
+            <div class="form-group">
+                <label>Total Marks <span style="color:#475569; font-weight:400;">(0 = auto-sum)</span></label>
+                <input type="number" name="total_marks" class="form-control" value="0" min="0">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Exam Entry Password <span style="color:#dc2626;">*</span></label>
+            <input type="text" name="exam_password" class="form-control" placeholder="Students must enter this to begin the exam" required>
+            <div class="helper-text">Share this password only with your authorized students.</div>
+        </div>
+        <div class="form-group">
+            <label>Description / Instructions</label>
+            <textarea name="description" class="form-control" rows="2" placeholder="Syllabus covered, special instructions, etc."></textarea>
+        </div>
+
+        <hr class="section-hr">
+        <h3>Who Can Take This Exam?</h3>
+        <div class="mode-toggle">
+            <label><input type="radio" name="assignment_mode" value="all" checked onchange="toggleAssignmentMode()"> Open to All My University Students (Recommended)</label>
+            <label><input type="radio" name="assignment_mode" value="specific" onchange="toggleAssignmentMode()"> Assign to Specific Students Only</label>
+        </div>
+        <div id="studentAssignmentList" class="hidden">
+            <div class="form-group">
+                <label>Select Students</label>
+                <div class="checkbox-list">
+                    {% if students %}
+                        {% for st in students %}
+                            <label><input type="checkbox" name="assigned_students" value="{{ st['id'] }}"> {{ st['full_name'] }} (Roll: {{ st['roll_number'] }} | {{ st['email'] }})</label>
+                        {% endfor %}
+                    {% else %}
+                        <span class="helper-text">No students registered under your university yet. Register students first or use "Open to All".</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-top:14px;">
+            <label>Upload Authorized Student Photos for This Exam (Optional)</label>
+            <input type="file" name="authorized_photos" class="form-control" accept=".jpg,.jpeg,.png" multiple>
+            <div class="helper-text">Upload one or more student photos (PNG/JPG). If uploaded here, only students matching these photos will be permitted to take this exam. Otherwise, assigned students' stored photos will be used.</div>
+        </div>
+
+        <hr class="section-hr">
+        <h3>Exam Questions <span style="color:#dc2626; font-size:0.9rem;">*</span></h3>
+        <p class="helper-text" style="margin-top:0;">Add at least one complete multiple-choice question. All 4 options are required.</p>
+
+        <div id="examQuestionsContainer">
+            <div class="question-block">
+                <div class="question-block-header">
+                    <strong>Question 1</strong>
+                </div>
+                <div class="form-group">
+                    <label>Question Text</label>
+                    <input type="text" name="question_text[]" class="form-control" placeholder="Enter your question here" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Option A</label><input type="text" name="option_a[]" class="form-control" placeholder="Option A" required></div>
+                    <div class="form-group"><label>Option B</label><input type="text" name="option_b[]" class="form-control" placeholder="Option B" required></div>
+                    <div class="form-group"><label>Option C</label><input type="text" name="option_c[]" class="form-control" placeholder="Option C" required></div>
+                    <div class="form-group"><label>Option D</label><input type="text" name="option_d[]" class="form-control" placeholder="Option D" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Correct Answer</label>
+                        <select name="correct_option[]" class="form-control">
+                            <option value="A">Option A is Correct</option>
+                            <option value="B">Option B is Correct</option>
+                            <option value="C">Option C is Correct</option>
+                            <option value="D">Option D is Correct</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Marks for this question</label>
+                        <input type="number" name="question_marks[]" class="form-control" value="1" min="1">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+            <button type="button" class="btn btn-outline" onclick="addQuestionBlock('examQuestionsContainer', true)">+ Add Another Question</button>
+        </div>
+
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding-top:10px; border-top:1px solid #e2e8f0;">
+            <button type="submit" class="btn btn-primary btn-lg">Create Exam</button>
+            <a href="{{ url_for('university_manage') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() { toggleAssignmentMode(); });
+</script>
+{% endblock %}

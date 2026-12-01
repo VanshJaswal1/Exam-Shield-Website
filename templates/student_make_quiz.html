@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Make a Quiz - ExamShield India{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Make a Practice Quiz</h2>
+</div>
+
+<div class="card">
+    <p class="helper-text">Create your own private multiple-choice practice quiz. Only you can attempt it.</p>
+    <form method="POST" action="{{ url_for('create_practice_quiz') }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Quiz Name <span style="color:#dc2626;">*</span></label>
+                <input type="text" name="quiz_name" class="form-control" placeholder="e.g., Data Structures Revision" required>
+            </div>
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" name="subject" class="form-control" placeholder="e.g., Data Structures">
+            </div>
+        </div>
+
+        <hr class="section-hr">
+        <h4 style="margin-top:0;">Questions</h4>
+        <div id="practiceQuestionsContainer">
+            <div class="question-block">
+                <div class="question-block-header">
+                    <strong>Question 1</strong>
+                </div>
+                <div class="form-group">
+                    <label>Question Text</label>
+                    <input type="text" name="question_text[]" class="form-control" placeholder="Type your question here" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Option A</label><input type="text" name="option_a[]" class="form-control" required></div>
+                    <div class="form-group"><label>Option B</label><input type="text" name="option_b[]" class="form-control" required></div>
+                    <div class="form-group"><label>Option C</label><input type="text" name="option_c[]" class="form-control" required></div>
+                    <div class="form-group"><label>Option D</label><input type="text" name="option_d[]" class="form-control" required></div>
+                </div>
+                <div class="form-group">
+                    <label>Correct Answer</label>
+                    <select name="correct_option[]" class="form-control" style="max-width:200px;">
+                        <option value="A">Option A</option>
+                        <option value="B">Option B</option>
+                        <option value="C">Option C</option>
+                        <option value="D">Option D</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="addQuestionBlock('practiceQuestionsContainer', false)">+ Add Question</button>
+            <button type="submit" class="btn btn-primary">Save Practice Quiz</button>
+        </div>
+    </form>
+</div>
+
+{% if practice_quizzes %}
+<div class="card">
+    <h3>Your Saved Practice Quizzes</h3>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Quiz Name</th><th>Subject</th><th>Questions</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for pq in practice_quizzes %}
+                <tr>
+                    <td><strong>{{ pq['quiz_name'] }}</strong></td>
+                    <td>{{ pq['subject'] }}</td>
+                    <td>{{ pq['question_count'] }}</td>
+                    <td><a href="{{ url_for('attempt_practice_quiz', quiz_id=pq['id']) }}" class="btn btn-primary btn-sm">Attempt Now</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
