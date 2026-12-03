@@ -342,7 +342,7 @@ def create_app(db_path=None):
             live_photo_data = request.form.get("live_photo_data", "").strip()
             consent = request.form.get("consent")
 
-            errors = []
+            errors = [] 
             if not all([full_name, email, raw_phone, password, state, university_name, course, branch, semester, roll_number, identity_proof_type]):
                 errors.append("All required fields must be filled.")
             if state not in INDIAN_STATES_AND_UTS:

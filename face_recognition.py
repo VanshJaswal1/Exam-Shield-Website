@@ -462,6 +462,7 @@ def verify_student_face(
             min_distance = dist
 
         if dist <= threshold and sim >= INNER_COSINE_THRESHOLD:
+            
             if best_match is None or (sim, -dist) > (best_match[1], -best_match[0]):
                 best_match = (dist, sim)
 
