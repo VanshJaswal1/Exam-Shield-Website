@@ -3,28 +3,31 @@
 
 {% block content %}
 <div class="page-header">
-    <h2>Authorized Exam Photos</h2>
+    <div class="page-header-text">
+        <h2>Authorized Exam Photos</h2>
+        <p>Upload reference photographs so OpenCV LBPH can verify students during assessments.</p>
+    </div>
 </div>
 
 <div class="card">
     <h3>Upload Authorized Photos</h3>
-    <p class="helper-text">
-        Upload <strong>one or many photographs</strong> of people who are authorized to take exams for your university.
-        You can link photos to a specific student, or leave unlinked as a general authorized pool.
-        The LBPH face recognizer is retrained automatically after each upload.
+    <p class="helper-text" style="margin-bottom:16px;">
+        Upload <strong>one or many photographs</strong> of people authorized to take exams for your university.
+        Link photos to a specific student, or leave unlinked as a general authorized pool.
+        The LBPH face recognizer retrains automatically after each upload.
     </p>
 
     <form method="POST" action="{{ url_for('university_photos') }}" enctype="multipart/form-data">
         <div class="form-row">
             <div class="form-group">
-                <label>Select Authorized Photos <span style="color:#dc2626;">*</span></label>
+                <label>Select Authorized Photos <span style="color:var(--danger);">*</span></label>
                 <input type="file" name="photos" class="form-control" accept=".jpg,.jpeg,.png" multiple required>
-                <div class="helper-text">Select multiple files at once using Ctrl+Click. PNG or JPG format only.</div>
+                <div class="helper-text">Select multiple files using Ctrl+Click. PNG or JPG format only.</div>
             </div>
             <div class="form-group">
                 <label>For Specific Exam / Quiz (Recommended)</label>
                 <select name="assessment_target" class="form-control">
-                    <option value="">— All University Exams &amp; Quizzes —</option>
+                    <option value="">&mdash; All University Exams &amp; Quizzes &mdash;</option>
                     {% for ex in exams %}
                         <option value="exam:{{ ex['id'] }}">Exam: {{ ex['exam_name'] }} ({{ ex['subject'] }})</option>
                     {% endfor %}
@@ -37,12 +40,12 @@
             <div class="form-group">
                 <label>Link to a Specific Student (Optional)</label>
                 <select name="student_id" class="form-control">
-                    <option value="">— Unlinked (Authorized Pool for Exam) —</option>
+                    <option value="">&mdash; Unlinked (Authorized Pool for Exam) &mdash;</option>
                     {% for st in students %}
                         <option value="{{ st['id'] }}">{{ st['full_name'] }} (Roll: {{ st['roll_number'] }})</option>
                     {% endfor %}
                 </select>
-                <div class="helper-text">Link to one student, or leave unlinked as the authorized pool for the selected exam.</div>
+                <div class="helper-text">Link to one student, or leave unlinked as the authorized pool.</div>
             </div>
         </div>
         <button type="submit" class="btn btn-primary">Upload &amp; Train Face Recognizer</button>
@@ -69,14 +72,16 @@
                     {% endif %}
                     {{ (ref['photo_label'] or ref['image_path'].split('/')[-1])[:18] }}
                 </div>
-                <form method="POST" action="{{ url_for('university_delete_photo', ref_id=ref['id']) }}" style="margin-top:5px;" onsubmit="return confirm('Remove this authorized photo?');">
-                    <button type="submit" class="btn btn-danger btn-sm" style="font-size:0.7rem; padding:3px 8px;">Remove</button>
+                <form method="POST" action="{{ url_for('university_delete_photo', ref_id=ref['id']) }}" style="margin-top:8px;" onsubmit="return confirm('Remove this authorized photo?');">
+                    <button type="submit" class="btn btn-danger btn-sm" style="font-size:0.72rem; padding:3px 9px;">Remove</button>
                 </form>
             </div>
             {% endfor %}
         </div>
     {% else %}
-        <div class="alert alert-info" style="margin-bottom:0;">No authorized photos uploaded yet. Upload photos above so students can be verified during exams.</div>
+        <div class="empty-state">
+            <p>No authorized photos uploaded yet. Upload photos above so students can be verified during exams.</p>
+        </div>
     {% endif %}
 </div>
 {% endblock %}

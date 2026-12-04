@@ -3,26 +3,29 @@
 
 {% block content %}
 <div class="page-header">
-    <h2>Create Quiz</h2>
+    <div class="page-header-text">
+        <h2>Create Quiz</h2>
+        <p>Configure quiz details, access rules, and multiple-choice questions.</p>
+    </div>
     <a href="{{ url_for('university_manage') }}" class="btn btn-secondary btn-sm">View All Quizzes</a>
 </div>
 
 <div class="card">
     <form method="POST" action="{{ url_for('university_create_quiz') }}" id="createQuizForm" enctype="multipart/form-data">
-        <h3 style="margin-top:0;">Quiz Details</h3>
+        <div class="form-section-title">Quiz Details</div>
         <div class="form-row">
             <div class="form-group">
-                <label>Quiz Name <span style="color:#dc2626;">*</span></label>
+                <label>Quiz Name <span style="color:var(--danger);">*</span></label>
                 <input type="text" name="quiz_name" class="form-control" placeholder="e.g., Unit 3 Network Protocols Quiz" required>
             </div>
             <div class="form-group">
-                <label>Subject <span style="color:#dc2626;">*</span></label>
+                <label>Subject <span style="color:var(--danger);">*</span></label>
                 <input type="text" name="subject" class="form-control" placeholder="e.g., Computer Networks" required>
             </div>
         </div>
         <div class="form-row">
             <div class="form-group">
-                <label>Quiz Entry Password <span style="color:#dc2626;">*</span></label>
+                <label>Quiz Entry Password <span style="color:var(--danger);">*</span></label>
                 <input type="text" name="quiz_password" class="form-control" placeholder="Students enter this to start the quiz" required>
             </div>
             <div class="form-group">
@@ -39,7 +42,7 @@
             <label><input type="radio" name="assignment_mode" value="photos_only" onchange="toggleAssignmentMode()"> Only Uploaded Photos (Only Matching Uploaded Photos Can Enter)</label>
         </div>
         <div id="photosOnlyHint" class="alert alert-info hidden" style="margin-top:10px;">
-            <strong>Uploaded Photos Only:</strong> Only students whose live camera face matches the photos you upload below will be allowed to verify and take this quiz.
+            <div class="alert-content"><strong>Uploaded Photos Only:</strong> Only students whose live camera face matches the photos you upload below will be allowed to verify and take this quiz.</div>
         </div>
         <div id="studentAssignmentList" class="hidden">
             <div class="form-group">
@@ -63,8 +66,8 @@
         </div>
 
         <hr class="section-hr">
-        <h3>Quiz Questions <span style="color:#dc2626; font-size:0.9rem;">*</span></h3>
-        <p class="helper-text" style="margin-top:0;">Add at least one complete multiple-choice question. All 4 options are required.</p>
+        <h3>Quiz Questions <span style="color:var(--danger); font-size:0.9rem;">*</span></h3>
+        <p class="helper-text" style="margin-top:0; margin-bottom:14px;">Add at least one complete multiple-choice question. All 4 options are required.</p>
 
         <div id="quizQuestionsContainer">
             <div class="question-block">
@@ -97,7 +100,7 @@
             <button type="button" class="btn btn-outline" onclick="addQuestionBlock('quizQuestionsContainer', false)">+ Add Another Question</button>
         </div>
 
-        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding-top:10px; border-top:1px solid #e2e8f0;">
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding-top:14px; border-top:1px solid var(--border);">
             <button type="submit" class="btn btn-primary btn-lg">Create Quiz</button>
             <a href="{{ url_for('university_manage') }}" class="btn btn-secondary">Cancel</a>
         </div>

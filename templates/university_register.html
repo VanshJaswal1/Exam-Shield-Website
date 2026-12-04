@@ -4,10 +4,11 @@
 
 {% block content %}
 <div class="card">
-    <h2>University / Teacher Registration (India Only)</h2>
-    <p class="helper-text">Create a university administrator or teacher account to manage students, reference photographs, exams, and verification alerts.</p>
+    <h2>University / Teacher Registration</h2>
+    <p class="helper-text" style="margin-bottom:20px;">Create a university administrator or teacher account for Indian colleges and universities.</p>
 
     <form method="POST">
+        <div class="form-section-title">Institution Details</div>
         <div class="form-row">
             <div class="form-group">
                 <label for="university_name">University or College Name</label>
@@ -35,6 +36,7 @@
             </div>
         </div>
 
+        <div class="form-section-title" style="margin-top:8px;">Administrator / Faculty Details</div>
         <div class="form-row">
             <div class="form-group">
                 <label for="department">Department</label>
@@ -50,18 +52,25 @@
             </div>
         </div>
 
+        <div class="form-section-title" style="margin-top:8px;">Account Security</div>
         <div class="form-row">
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" class="form-control" minlength="6" required>
+                <div class="input-password-wrap">
+                    <input type="password" id="password" name="password" class="form-control" minlength="6" required>
+                    <button type="button" class="password-toggle-btn" data-toggle-password="password">Show</button>
+                </div>
             </div>
             <div class="form-group">
                 <label for="confirm_password">Confirm Password</label>
-                <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="6" required>
+                <div class="input-password-wrap">
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="6" required>
+                    <button type="button" class="password-toggle-btn" data-toggle-password="confirm_password">Show</button>
+                </div>
             </div>
         </div>
 
-        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px;">
+        <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-top:16px;">
             <button type="submit" class="btn btn-primary">Register University Account</button>
             <a href="{{ url_for('university_login') }}">Already registered? University Login</a>
         </div>

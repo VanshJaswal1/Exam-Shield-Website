@@ -1,19 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Student Results & Attendance – ExamShield India{% endblock %}
+{% block title %}Student Results & Attendance - ExamShield India{% endblock %}
 
 {% block content %}
 <div class="page-header">
-    <h2>Student Results &amp; Exam Attendance</h2>
-    <p>Check marks, profile photos, and see who has given or not given each exam or quiz.</p>
+    <div class="page-header-text">
+        <h2>Student Results &amp; Exam Attendance</h2>
+        <p>Check marks, profile photos, and see who has completed or not yet attempted each assessment.</p>
+    </div>
 </div>
 
 <!-- Filter by Exam / Quiz -->
-<div class="card" style="margin-bottom:1.5rem;">
+<div class="card">
     <form method="GET" action="{{ url_for('university_results') }}" style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
         <div class="form-group" style="flex:1; min-width:260px; margin-bottom:0;">
             <label>Filter by Exam or Quiz</label>
             <select name="assessment" class="form-control" onchange="this.form.submit()">
-                <option value="">— All Exams &amp; Quizzes —</option>
+                <option value="">&mdash; All Exams &amp; Quizzes &mdash;</option>
                 {% for ass in assessments %}
                     <option value="{{ ass['key'] }}" {% if selected_filter == ass['key'] %}selected{% endif %}>
                         {{ ass['type'] | capitalize }}: {{ ass['title'] }} ({{ ass['subject'] }})
@@ -28,13 +30,13 @@
 </div>
 
 <!-- Summary Stats -->
-<div class="grid-3" style="margin-bottom:1.5rem;">
+<div class="grid-3" style="margin-bottom:20px;">
     <div class="stat-card">
-        <div class="stat-num" style="color:#16a34a;">{{ given_rows | length }}</div>
+        <div class="stat-num" style="color:var(--success);">{{ given_rows | length }}</div>
         <div class="stat-label">Given (Completed)</div>
     </div>
     <div class="stat-card">
-        <div class="stat-num" style="color:#dc2626;">{{ not_given_rows | length }}</div>
+        <div class="stat-num" style="color:var(--danger);">{{ not_given_rows | length }}</div>
         <div class="stat-label">Not Given Yet</div>
     </div>
     <div class="stat-card">
@@ -43,10 +45,10 @@
     </div>
 </div>
 
-<!-- ===== STUDENTS WHO HAVE GIVEN ===== -->
-<div class="card" style="margin-bottom:2rem;">
+<!-- Students Who Have Given -->
+<div class="card">
     <div class="card-header">
-        <h3 style="margin:0; color:#16a34a;">✅ Students Who Have Given ({{ given_rows | length }})</h3>
+        <h3 style="color:var(--success);">Students Who Have Given ({{ given_rows | length }})</h3>
     </div>
 
     {% if given_rows %}
@@ -75,17 +77,15 @@
                         {% if row.has_photo %}
                             <img src="{{ url_for('student_profile_photo', student_id=row.student_id) }}"
                                  alt="{{ row.student_name }}"
-                                 style="width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid #cbd5e1;"
+                                 class="avatar-sm"
                                  onerror="this.style.display='none';">
                         {% else %}
-                            <div style="width:44px; height:44px; border-radius:50%; background:#e2e8f0; display:flex; align-items:center; justify-content:center; font-weight:700; color:#475569;">
-                                {{ row.student_name[0] | upper }}
-                            </div>
+                            <div class="avatar-fallback">{{ row.student_name[0] | upper }}</div>
                         {% endif %}
                     </td>
                     <td>
                         <strong>{{ row.student_name }}</strong><br>
-                        <small style="color:#64748b;">{{ row.identity_number }}</small>
+                        <small class="helper-text">{{ row.identity_number }}</small>
                     </td>
                     <td>{{ row.roll_number }}</td>
                     <td>{{ row.assessment_title }}</td>
@@ -96,12 +96,12 @@
                     </td>
                     <td><strong>{{ row.marks_obtained }} / {{ row.total_marks }}</strong></td>
                     <td>
-                        <strong style="color:{% if row.percentage >= 60 %}#16a34a{% elif row.percentage >= 35 %}#d97706{% else %}#dc2626{% endif %};">
+                        <span class="{% if row.percentage >= 60 %}score-good{% elif row.percentage >= 35 %}score-mid{% else %}score-low{% endif %}">
                             {{ row.percentage }}%
-                        </strong>
+                        </span>
                     </td>
                     <td><span class="badge badge-green">Given</span></td>
-                    <td>{{ row.completed_at[:16] if row.completed_at else '—' }}</td>
+                    <td>{{ row.completed_at[:16] if row.completed_at else '&mdash;' }}</td>
                     <td>
                         <a href="{{ url_for('view_result', result_id=row.result_id, from='university') }}" class="btn btn-secondary btn-sm">View</a>
                     </td>
@@ -117,10 +117,10 @@
     {% endif %}
 </div>
 
-<!-- ===== STUDENTS WHO HAVE NOT GIVEN ===== -->
+<!-- Students Who Have Not Given -->
 <div class="card">
     <div class="card-header">
-        <h3 style="margin:0; color:#dc2626;">⏳ Students Who Have Not Given ({{ not_given_rows | length }})</h3>
+        <h3 style="color:var(--danger);">Students Who Have Not Given ({{ not_given_rows | length }})</h3>
     </div>
 
     {% if not_given_rows %}
@@ -146,17 +146,16 @@
                         {% if row.has_photo %}
                             <img src="{{ url_for('student_profile_photo', student_id=row.student_id) }}"
                                  alt="{{ row.student_name }}"
-                                 style="width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid #fecaca;"
+                                 class="avatar-sm"
+                                 style="border-color:var(--danger-border);"
                                  onerror="this.style.display='none';">
                         {% else %}
-                            <div style="width:44px; height:44px; border-radius:50%; background:#fee2e2; display:flex; align-items:center; justify-content:center; font-weight:700; color:#991b1b;">
-                                {{ row.student_name[0] | upper }}
-                            </div>
+                            <div class="avatar-fallback is-missing">{{ row.student_name[0] | upper }}</div>
                         {% endif %}
                     </td>
                     <td>
                         <strong>{{ row.student_name }}</strong><br>
-                        <small style="color:#64748b;">{{ row.identity_number }}</small>
+                        <small class="helper-text">{{ row.identity_number }}</small>
                     </td>
                     <td>{{ row.roll_number }}</td>
                     <td>{{ row.assessment_title }}</td>
@@ -165,7 +164,7 @@
                             {{ row.assessment_type | capitalize }}
                         </span>
                     </td>
-                    <td style="color:#94a3b8;">—</td>
+                    <td class="helper-text">&mdash;</td>
                     <td><span class="badge badge-red">Not Given</span></td>
                 </tr>
                 {% endfor %}
@@ -174,7 +173,7 @@
     </div>
     {% else %}
     <div class="empty-state">
-        <p>All eligible students have completed the selected exam/quiz!</p>
+        <p>All eligible students have completed the selected exam/quiz.</p>
     </div>
     {% endif %}
 </div>

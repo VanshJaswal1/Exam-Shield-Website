@@ -4,45 +4,51 @@
 
 {% block content %}
 <div class="card">
-    <h2>Biometric Identity Verification</h2>
-    <p><strong>Assessment:</strong> {{ title }} ({{ target_type|capitalize }})</p>
-    <p><strong>Student:</strong> {{ student['full_name'] }} | <strong>Roll No:</strong> {{ student['roll_number'] }} | <strong>ID:</strong> {{ student['identity_number'] }}</p>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+            <h2 style="margin-bottom:4px;">Biometric Identity Verification</h2>
+            <p class="helper-text" style="margin:0;">
+                <strong>{{ title }}</strong> ({{ target_type|capitalize }}) &middot; {{ student['full_name'] }} &middot; Roll: {{ student['roll_number'] }}
+            </p>
+        </div>
+        <span class="badge badge-blue">{{ student['identity_number'] }}</span>
+    </div>
 
     <!-- Camera Status Section -->
-    <div class="card" style="background-color:#f8fafc; margin-top:14px;">
+    <div style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; margin-bottom:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <strong>Camera Status:</strong>
+            <strong style="font-size:0.9rem;">Camera Status</strong>
             <span id="cameraStatusBadge" class="badge badge-blue">Initializing Camera...</span>
         </div>
-        <p id="cameraHelpText" class="helper-text" style="margin-top:8px; margin-bottom:0;">
+        <p id="cameraHelpText" class="helper-text" style="margin-top:6px; margin-bottom:0;">
             Ensure your face is centered and well-lit before clicking Capture &amp; Verify Identity.
         </p>
     </div>
 
     {% if active_perm %}
-        <div class="alert alert-success">
-            <strong>Teacher Permission Granted!</strong> You have temporary permission to enter this {{ target_type }} for this single attempt.
-            <div style="margin-top:12px;">
-                <a href="{{ url_for('take_assessment', target_type=target_type, target_id=target_id) }}" class="btn btn-success">Start {{ target_type|capitalize }} Now</a>
+        <div class="alert alert-success" style="flex-direction:column; align-items:flex-start;">
+            <div>
+                <strong>Teacher Permission Granted!</strong> You have temporary permission to enter this {{ target_type }} for this single attempt.
             </div>
+            <a href="{{ url_for('take_assessment', target_type=target_type, target_id=target_id) }}" class="btn btn-success btn-sm">Start {{ target_type|capitalize }} Now</a>
         </div>
     {% endif %}
 
     {% if locked_out %}
         <div class="alert alert-danger" id="lockoutBanner">
-            <strong>Exam Locked:</strong> Maximum verification retries ({{ max_attempts }}) failed due to face mismatch. Your teacher has been notified.
+            <div><strong>Exam Locked:</strong> Maximum verification retries ({{ max_attempts }}) failed due to face mismatch. Your teacher has been notified.</div>
         </div>
     {% endif %}
 
     <div class="webcam-box" id="webcamSection">
         <video id="verifyVideo" autoplay playsinline muted></video>
         <canvas id="verifyCanvas" class="hidden"></canvas>
-        <div id="capturedPreviewBox" class="hidden" style="margin-top:12px;">
-            <p class="helper-text" style="margin-bottom:6px;"><strong>Captured Photograph:</strong></p>
-            <img id="capturedPreview" alt="Captured face" style="max-width:220px; border-radius:8px; border:2px solid #2563eb;">
+        <div id="capturedPreviewBox" class="hidden" style="margin-top:14px;">
+            <p class="helper-text" style="margin-bottom:6px;"><strong>Captured Photograph</strong></p>
+            <img id="capturedPreview" alt="Captured face" style="max-width:220px; border-radius:10px; border:2px solid var(--primary);">
         </div>
 
-        <div style="margin-top:14px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <div style="margin-top:16px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
             <button type="button" id="retryCameraBtn" class="btn btn-outline btn-sm">Restart Camera</button>
             <button type="button" id="verifyFaceBtn" class="btn btn-primary" {% if locked_out %}disabled{% endif %}>Capture &amp; Verify Identity</button>
         </div>
@@ -51,9 +57,9 @@
     <div id="verifyFeedback" class="alert hidden" style="margin-top:16px;"></div>
 
     <!-- Teacher Permission Box for Genuine Camera Problems -->
-    <div id="permissionBox" class="card {% if not latest_req %}hidden{% endif %}" style="margin-top:16px; border-color:#fcd34d; background-color:#fffbeb;">
-        <h3 style="margin-bottom:6px; color:#92400e;">Camera Problem Assistance</h3>
-        <p class="helper-text" style="margin-top:0;">
+    <div id="permissionBox" class="permission-action-box {% if not latest_req %}hidden{% endif %}" style="margin-top:16px;">
+        <h3 style="margin:0 0 6px; color:#92400e; font-size:1.05rem;">Camera Problem Assistance</h3>
+        <p class="helper-text" style="margin-top:0; margin-bottom:12px;">
             If your webcam is unavailable, denied, blurry, or lighting cannot be fixed, you may request temporary teacher permission for this specific {{ target_type }}.
         </p>
         <div class="form-group">
@@ -77,7 +83,7 @@
         </div>
     </div>
 
-    <div style="margin-top:16px;">
+    <div style="margin-top:18px;">
         <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
     </div>
 </div>

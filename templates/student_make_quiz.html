@@ -3,15 +3,17 @@
 
 {% block content %}
 <div class="page-header">
-    <h2>Make a Practice Quiz</h2>
+    <div class="page-header-text">
+        <h2>Make a Practice Quiz</h2>
+        <p>Create your own private multiple-choice practice quiz. Only you can attempt it.</p>
+    </div>
 </div>
 
 <div class="card">
-    <p class="helper-text">Create your own private multiple-choice practice quiz. Only you can attempt it.</p>
     <form method="POST" action="{{ url_for('create_practice_quiz') }}">
         <div class="form-row">
             <div class="form-group">
-                <label>Quiz Name <span style="color:#dc2626;">*</span></label>
+                <label>Quiz Name <span style="color:var(--danger);">*</span></label>
                 <input type="text" name="quiz_name" class="form-control" placeholder="e.g., Data Structures Revision" required>
             </div>
             <div class="form-group">
@@ -48,7 +50,7 @@
                 </div>
             </div>
         </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="btn btn-outline btn-sm" onclick="addQuestionBlock('practiceQuestionsContainer', false)">+ Add Question</button>
             <button type="submit" class="btn btn-primary">Save Practice Quiz</button>
         </div>

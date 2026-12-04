@@ -5,9 +5,10 @@
 {% block content %}
 <div class="card">
     <h2>Student Registration (India Only)</h2>
-    <p class="helper-text">This portal is exclusively for students studying in Indian colleges and universities.</p>
+    <p class="helper-text" style="margin-bottom:20px;">This portal is exclusively for students studying in Indian colleges and universities.</p>
 
     <form method="POST" enctype="multipart/form-data" id="studentRegisterForm">
+        <div class="form-section-title">Personal &amp; Contact Details</div>
         <div class="form-row">
             <div class="form-group">
                 <label for="full_name">Full Name</label>
@@ -31,6 +32,7 @@
             </div>
         </div>
 
+        <div class="form-section-title" style="margin-top:8px;">Academic Details</div>
         <div class="form-row">
             <div class="form-group">
                 <label for="state">State / Union Territory of India</label>
@@ -70,17 +72,23 @@
         <div class="form-row">
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" class="form-control" minlength="6" required>
+                <div class="input-password-wrap">
+                    <input type="password" id="password" name="password" class="form-control" minlength="6" required>
+                    <button type="button" class="password-toggle-btn" data-toggle-password="password">Show</button>
+                </div>
             </div>
             <div class="form-group">
                 <label for="confirm_password">Confirm Password</label>
-                <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="6" required>
+                <div class="input-password-wrap">
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="6" required>
+                    <button type="button" class="password-toggle-btn" data-toggle-password="confirm_password">Show</button>
+                </div>
             </div>
         </div>
 
-        <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;">
+        <hr class="section-hr">
 
-        <h3>Identity Proof & Live Webcam Photograph</h3>
+        <h3>Identity Proof &amp; Live Webcam Photograph</h3>
         <div class="form-row">
             <div class="form-group">
                 <label for="identity_proof_type">Identity Proof Type</label>
@@ -115,7 +123,7 @@
         </div>
 
         <div class="webcam-box">
-            <p id="camMsg" class="helper-text">Click "Start Camera" to capture your live photograph.</p>
+            <p id="camMsg" class="helper-text" style="margin-top:0;">Click "Start Camera" to capture your live photograph.</p>
             <video id="regVideo" autoplay playsinline class="hidden"></video>
             <img id="regPreview" alt="Captured preview" class="hidden">
             <canvas id="regCanvas" class="hidden"></canvas>
@@ -128,7 +136,7 @@
             </div>
         </div>
 
-        <div style="margin-top:18px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div style="margin-top:20px; display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
             <button type="submit" class="btn btn-primary">Register Student Account</button>
             <a href="{{ url_for('student_login') }}">Already registered? Student Login</a>
         </div>

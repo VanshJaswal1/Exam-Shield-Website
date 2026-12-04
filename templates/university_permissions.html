@@ -1,13 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Teacher Permissions – ExamShield India{% endblock %}
+{% block title %}Teacher Permissions - ExamShield India{% endblock %}
 
 {% block content %}
 <div class="page-header">
-    <h2>🔑 Student Permission Requests</h2>
-    <p>
-        When a student cannot complete biometric verification due to a camera problem,
-        they can request manual permission from you. Grant or deny each request below.
-    </p>
+    <div class="page-header-text">
+        <h2>Student Permission Requests</h2>
+        <p>When a student cannot complete biometric verification due to a camera issue, grant or deny their request below.</p>
+    </div>
 </div>
 
 {% if permission_requests %}
@@ -16,8 +15,8 @@
         <div class="notif-header">
             <div>
                 <strong>{{ req.student_name }}</strong>
-                <span style="color:#666;font-size:0.9rem;margin-left:0.5rem;">
-                    Roll: {{ req.roll_number or 'N/A' }} &nbsp;|&nbsp; ID: {{ req.identity_number or 'N/A' }}
+                <span class="helper-text" style="margin-left:8px;">
+                    Roll: {{ req.roll_number or 'N/A' }} &middot; ID: {{ req.identity_number or 'N/A' }}
                 </span>
             </div>
             <span class="badge {% if req.status == 'Pending' %}badge-yellow{% elif req.status == 'Permission Granted' %}badge-green{% else %}badge-red{% endif %}">
@@ -27,53 +26,41 @@
 
         <div class="notif-body">
             <p>
-                <strong>Exam / Quiz:</strong> {{ req.target_name or '—' }}
-                ({{ req.target_type | capitalize }})<br>
-                <strong>Camera Problem Reported:</strong>
-                {{ req.camera_problem or 'Not specified' }}<br>
-                <strong>Requested At:</strong>
-                {{ req.requested_at[:16] if req.requested_at else '—' }}<br>
-                {% if req.decided_at %}
-                <strong>Decided At:</strong> {{ req.decided_at[:16] }}<br>
-                {% endif %}
-                {% if req.decided_by_name %}
-                <strong>Decided By:</strong> {{ req.decided_by_name }}<br>
-                {% endif %}
+                <strong>Exam / Quiz:</strong> {{ req.target_name or '&mdash;' }} ({{ req.target_type | capitalize }})<br>
+                <strong>Camera Problem Reported:</strong> {{ req.camera_problem or 'Not specified' }}<br>
+                <strong>Requested At:</strong> {{ req.requested_at[:16] if req.requested_at else '&mdash;' }}
+                {% if req.decided_at %} &middot; <strong>Decided At:</strong> {{ req.decided_at[:16] }}{% endif %}
+                {% if req.decided_by_name %} &middot; <strong>Decided By:</strong> {{ req.decided_by_name }}{% endif %}
             </p>
 
             {% if req.status == 'Pending' %}
             <div class="permission-action-box">
-                <p style="margin-bottom:0.5rem;font-weight:600;">
-                    ⚠️ This student is waiting for your decision to proceed with the exam.
+                <p style="margin:0 0 10px; font-weight:600; color:#92400e;">
+                    This student is waiting for your decision to proceed with the exam.
                 </p>
-                <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                <div class="inline-actions" style="gap:10px;">
                     <form method="POST"
                           action="{{ url_for('teacher_decide_permission', req_id=req.id) }}"
                           onsubmit="return confirm('Grant permission to {{ req.student_name }} to start {{ req.target_name }} without face verification?');">
                         <input type="hidden" name="decision" value="grant">
-                        <button type="submit" class="btn btn-primary">
-                            ✅ Grant Permission
-                        </button>
+                        <button type="submit" class="btn btn-success btn-sm">Grant Permission</button>
                     </form>
                     <form method="POST"
                           action="{{ url_for('teacher_decide_permission', req_id=req.id) }}"
                           onsubmit="return confirm('Deny permission for {{ req.student_name }}? They will not be able to start the exam.');">
                         <input type="hidden" name="decision" value="deny">
-                        <button type="submit" class="btn btn-danger">
-                            ❌ Deny Permission
-                        </button>
+                        <button type="submit" class="btn btn-danger btn-sm">Deny Permission</button>
                     </form>
                 </div>
             </div>
             {% elif req.status == 'Permission Granted' %}
-            <div style="background:#e8f5e9;border:1px solid #c8e6c9;border-radius:6px;padding:0.75rem;">
-                <strong style="color:green;">✅ Permission Granted</strong> —
-                The student has been given a one-time token to start the exam without biometric verification.
-                The token is valid for 90 minutes and is consumed upon exam submission.
+            <div class="permission-status-banner is-granted">
+                <strong>Permission Granted</strong> &mdash;
+                The student received a one-time token to start the exam without biometric verification (valid for 90 minutes, consumed upon submission).
             </div>
             {% elif req.status == 'Permission Denied' %}
-            <div style="background:#fdecea;border:1px solid #ffcdd2;border-radius:6px;padding:0.75rem;">
-                <strong style="color:#c62828;">❌ Permission Denied</strong> —
+            <div class="permission-status-banner is-denied">
+                <strong>Permission Denied</strong> &mdash;
                 The student cannot start this exam without biometric verification.
             </div>
             {% endif %}
@@ -83,10 +70,9 @@
 
 {% else %}
     <div class="empty-state">
-        <p>🔒 No permission requests at this time.</p>
-        <p style="color:#888;font-size:0.9rem;">
-            Requests appear here when a student cannot complete biometric verification
-            and reports a camera problem during the exam entry process.
+        <p style="font-weight:600; color:var(--text);">No permission requests at this time.</p>
+        <p class="helper-text" style="margin-top:6px;">
+            Requests appear here when a student cannot complete biometric verification and reports a camera problem during exam entry.
         </p>
     </div>
 {% endif %}
@@ -95,7 +81,6 @@
 
 {% block scripts %}
 <script>
-// Auto-refresh pending count in nav badge every 5 seconds
 function pollPermCount() {
     fetch('/api/university/notifications')
         .then(function(r) { return r.json(); })
@@ -103,9 +88,9 @@ function pollPermCount() {
             var pendingCount = (data.permission_requests || [])
                 .filter(function(p) { return p.status === 'Pending'; }).length;
             if (pendingCount > 0) {
-                document.title = '(' + pendingCount + ' pending) Teacher Permissions – ExamShield India';
+                document.title = '(' + pendingCount + ' pending) Teacher Permissions - ExamShield India';
             } else {
-                document.title = 'Teacher Permissions – ExamShield India';
+                document.title = 'Teacher Permissions - ExamShield India';
             }
         })
         .catch(function() {});

@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Student Login - ExamShield India{% endblock %}
-{% block container_class %}narrow-container{% endblock %}
+{% block container_class %}auth-container{% endblock %}
 
 {% block content %}
 <div class="card">
     <h2>Student Login</h2>
-    <p class="helper-text">Log in using your email address or your student identity / roll number.</p>
+    <p class="helper-text" style="margin-bottom:20px;">Sign in with your registered email address or student identity / roll number.</p>
 
     <form method="POST">
         <div class="form-group">
@@ -15,13 +15,18 @@
 
         <div class="form-group">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" class="form-control" required>
+            <div class="input-password-wrap">
+                <input type="password" id="password" name="password" class="form-control" required>
+                <button type="button" class="password-toggle-btn" data-toggle-password="password">Show</button>
+            </div>
         </div>
 
-        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px;">
-            <button type="submit" class="btn btn-primary">Login as Student</button>
-            <a href="{{ url_for('student_register') }}">New student? Register here</a>
-        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Login as Student</button>
     </form>
+
+    <hr class="section-hr">
+    <p class="helper-text" style="text-align:center; margin:0;">
+        New student? <a href="{{ url_for('student_register') }}">Create a student account</a>
+    </p>
 </div>
 {% endblock %}

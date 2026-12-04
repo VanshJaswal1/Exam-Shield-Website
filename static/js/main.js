@@ -56,3 +56,26 @@ function toggleAssignmentMode() {
         photoHint.classList.toggle("hidden", mode.value !== "photos_only");
     }
 }
+
+// Mobile navbar toggle and gentle password visibility toggles
+document.addEventListener("DOMContentLoaded", function() {
+    const navBtn = document.getElementById("navToggleBtn");
+    const navLinks = document.getElementById("navbarLinks");
+    if (navBtn && navLinks) {
+        navBtn.addEventListener("click", function() {
+            const isOpen = navLinks.classList.toggle("is-open");
+            navBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+    }
+
+    document.querySelectorAll("[data-toggle-password]").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+            const targetId = btn.getAttribute("data-toggle-password");
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            btn.textContent = show ? "Hide" : "Show";
+        });
+    });
+});

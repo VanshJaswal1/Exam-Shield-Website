@@ -8,61 +8,81 @@
 </head>
 <body>
     <nav class="navbar">
-        <a href="{{ url_for('index') }}" class="navbar-brand">ExamShield India</a>
-        <div class="navbar-links">
-            {% if request.path.startswith('/university') and session.get('university_id') %}
-                <a href="{{ url_for('university_dashboard') }}" class="{% if active_tab == 'profile' %}active-nav{% endif %}">Profile</a>
-                <a href="{{ url_for('university_photos') }}" class="{% if active_tab == 'photos' %}active-nav{% endif %}">Authorized Photos</a>
-                <a href="{{ url_for('university_create_exam') }}" class="{% if active_tab == 'create_exam' %}active-nav{% endif %}">Create Exam</a>
-                <a href="{{ url_for('university_create_quiz') }}" class="{% if active_tab == 'create_quiz' %}active-nav{% endif %}">Create Quiz</a>
-                <a href="{{ url_for('university_manage') }}" class="{% if active_tab == 'manage' %}active-nav{% endif %}">Manage</a>
-                <a href="{{ url_for('university_results') }}" class="{% if active_tab == 'results' %}active-nav{% endif %}">Student Results</a>
-                <a href="{{ url_for('university_alerts') }}" class="{% if active_tab == 'alerts' %}active-nav{% endif %}">
-                    Alerts{% if alert_count is defined and alert_count > 0 %} <span class="badge badge-red">{{ alert_count }}</span>{% endif %}
-                </a>
-                <a href="{{ url_for('university_permissions') }}" class="{% if active_tab == 'permissions' %}active-nav{% endif %}">
-                    Permissions{% if perm_count is defined and perm_count > 0 %} <span class="badge badge-yellow">{{ perm_count }}</span>{% endif %}
-                </a>
-                <a href="{{ url_for('university_logout') }}" class="btn btn-secondary btn-sm">Logout</a>
-            {% elif session.get('student_id') %}
-                <a href="{{ url_for('student_dashboard') }}" class="{% if active_tab == 'profile' %}active-nav{% endif %}">Profile</a>
-                <a href="{{ url_for('student_exams') }}" class="{% if active_tab == 'exams' %}active-nav{% endif %}">My Exams</a>
-                <a href="{{ url_for('student_quizzes') }}" class="{% if active_tab == 'quizzes' %}active-nav{% endif %}">My Quizzes</a>
-                <a href="{{ url_for('student_make_quiz') }}" class="{% if active_tab == 'make_quiz' %}active-nav{% endif %}">Make a Quiz</a>
-                <a href="{{ url_for('student_results') }}" class="{% if active_tab == 'results' %}active-nav{% endif %}">Results</a>
-                <a href="{{ url_for('student_books_notes') }}" class="{% if active_tab == 'books_notes' %}active-nav{% endif %}">Books & Notes</a>
-                <a href="{{ url_for('exam_entry') }}" class="btn btn-primary btn-sm">Enter Exam / Quiz</a>
-                <a href="{{ url_for('student_logout') }}" class="btn btn-secondary btn-sm">Logout</a>
-            {% elif session.get('university_id') %}
-                <a href="{{ url_for('university_dashboard') }}" class="{% if active_tab == 'profile' %}active-nav{% endif %}">Profile</a>
-                <a href="{{ url_for('university_photos') }}" class="{% if active_tab == 'photos' %}active-nav{% endif %}">Authorized Photos</a>
-                <a href="{{ url_for('university_create_exam') }}" class="{% if active_tab == 'create_exam' %}active-nav{% endif %}">Create Exam</a>
-                <a href="{{ url_for('university_create_quiz') }}" class="{% if active_tab == 'create_quiz' %}active-nav{% endif %}">Create Quiz</a>
-                <a href="{{ url_for('university_manage') }}" class="{% if active_tab == 'manage' %}active-nav{% endif %}">Manage</a>
-                <a href="{{ url_for('university_results') }}" class="{% if active_tab == 'results' %}active-nav{% endif %}">Student Results</a>
-                <a href="{{ url_for('university_alerts') }}" class="{% if active_tab == 'alerts' %}active-nav{% endif %}">
-                    Alerts{% if alert_count is defined and alert_count > 0 %} <span class="badge badge-red">{{ alert_count }}</span>{% endif %}
-                </a>
-                <a href="{{ url_for('university_permissions') }}" class="{% if active_tab == 'permissions' %}active-nav{% endif %}">
-                    Permissions{% if perm_count is defined and perm_count > 0 %} <span class="badge badge-yellow">{{ perm_count }}</span>{% endif %}
-                </a>
-                <a href="{{ url_for('university_logout') }}" class="btn btn-secondary btn-sm">Logout</a>
-            {% else %}
-                <a href="{{ url_for('student_login') }}">Student Login</a>
-                <a href="{{ url_for('university_login') }}">University Login</a>
-            {% endif %}
+        <div class="navbar-inner">
+            <a href="{{ url_for('index') }}" class="navbar-brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </span>
+                <span>ExamShield India</span>
+            </a>
+
+            <button type="button" class="nav-toggle" id="navToggleBtn" aria-expanded="false" aria-controls="navbarLinks">
+                Menu
+            </button>
+
+            <div class="navbar-links" id="navbarLinks">
+                {% if request.path.startswith('/university') and session.get('university_id') %}
+                    <a href="{{ url_for('university_dashboard') }}" class="{% if active_tab == 'profile' %}active-nav{% endif %}">Profile</a>
+                    <a href="{{ url_for('university_photos') }}" class="{% if active_tab == 'photos' %}active-nav{% endif %}">Authorized Photos</a>
+                    <a href="{{ url_for('university_create_exam') }}" class="{% if active_tab == 'create_exam' %}active-nav{% endif %}">Create Exam</a>
+                    <a href="{{ url_for('university_create_quiz') }}" class="{% if active_tab == 'create_quiz' %}active-nav{% endif %}">Create Quiz</a>
+                    <a href="{{ url_for('university_manage') }}" class="{% if active_tab == 'manage' %}active-nav{% endif %}">Manage</a>
+                    <a href="{{ url_for('university_results') }}" class="{% if active_tab == 'results' %}active-nav{% endif %}">Student Results</a>
+                    <a href="{{ url_for('university_alerts') }}" class="{% if active_tab == 'alerts' %}active-nav{% endif %}">
+                        Alerts{% if alert_count is defined and alert_count > 0 %} <span class="badge badge-red">{{ alert_count }}</span>{% endif %}
+                    </a>
+                    <a href="{{ url_for('university_permissions') }}" class="{% if active_tab == 'permissions' %}active-nav{% endif %}">
+                        Permissions{% if perm_count is defined and perm_count > 0 %} <span class="badge badge-yellow">{{ perm_count }}</span>{% endif %}
+                    </a>
+                    <a href="{{ url_for('university_logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+                {% elif session.get('student_id') %}
+                    <a href="{{ url_for('student_dashboard') }}" class="{% if active_tab == 'profile' %}active-nav{% endif %}">Profile</a>
+                    <a href="{{ url_for('student_exams') }}" class="{% if active_tab == 'exams' %}active-nav{% endif %}">My Exams</a>
+                    <a href="{{ url_for('student_quizzes') }}" class="{% if active_tab == 'quizzes' %}active-nav{% endif %}">My Quizzes</a>
+                    <a href="{{ url_for('student_make_quiz') }}" class="{% if active_tab == 'make_quiz' %}active-nav{% endif %}">Make a Quiz</a>
+                    <a href="{{ url_for('student_results') }}" class="{% if active_tab == 'results' %}active-nav{% endif %}">Results</a>
+                    <a href="{{ url_for('student_books_notes') }}" class="{% if active_tab == 'books_notes' %}active-nav{% endif %}">Books &amp; Notes</a>
+                    <a href="{{ url_for('exam_entry') }}" class="btn btn-primary btn-sm">Enter Exam / Quiz</a>
+                    <a href="{{ url_for('student_logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+                {% elif session.get('university_id') %}
+                    <a href="{{ url_for('university_dashboard') }}" class="{% if active_tab == 'profile' %}active-nav{% endif %}">Profile</a>
+                    <a href="{{ url_for('university_photos') }}" class="{% if active_tab == 'photos' %}active-nav{% endif %}">Authorized Photos</a>
+                    <a href="{{ url_for('university_create_exam') }}" class="{% if active_tab == 'create_exam' %}active-nav{% endif %}">Create Exam</a>
+                    <a href="{{ url_for('university_create_quiz') }}" class="{% if active_tab == 'create_quiz' %}active-nav{% endif %}">Create Quiz</a>
+                    <a href="{{ url_for('university_manage') }}" class="{% if active_tab == 'manage' %}active-nav{% endif %}">Manage</a>
+                    <a href="{{ url_for('university_results') }}" class="{% if active_tab == 'results' %}active-nav{% endif %}">Student Results</a>
+                    <a href="{{ url_for('university_alerts') }}" class="{% if active_tab == 'alerts' %}active-nav{% endif %}">
+                        Alerts{% if alert_count is defined and alert_count > 0 %} <span class="badge badge-red">{{ alert_count }}</span>{% endif %}
+                    </a>
+                    <a href="{{ url_for('university_permissions') }}" class="{% if active_tab == 'permissions' %}active-nav{% endif %}">
+                        Permissions{% if perm_count is defined and perm_count > 0 %} <span class="badge badge-yellow">{{ perm_count }}</span>{% endif %}
+                    </a>
+                    <a href="{{ url_for('university_logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('student_login') }}">Student Login</a>
+                    <a href="{{ url_for('university_login') }}" class="btn btn-outline btn-sm">University Login</a>
+                {% endif %}
+            </div>
         </div>
     </nav>
 
-    <main class="{% block container_class %}container{% endblock %}">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }}">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-        {% block content %}{% endblock %}
+    <main>
+        <div class="{% block container_class %}container{% endblock %}">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <div class="alert-content">{{ message }}</div>
+                            <button type="button" class="alert-close" aria-label="Dismiss message" onclick="this.closest('.alert').remove()">&times;</button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </div>
     </main>
 
     <footer>

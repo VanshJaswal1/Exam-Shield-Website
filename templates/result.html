@@ -4,31 +4,39 @@
 
 {% block content %}
 <div class="card">
-    <h2>Assessment Result</h2>
-    <p><strong>Student Name:</strong> {{ result['student_name'] }} ({{ result['identity_number'] }})</p>
-    <p><strong>Exam / Quiz Name:</strong> {{ result['title'] }} ({{ result['subject'] }})</p>
-    <p><strong>Completion Status:</strong> <span class="badge badge-green">{{ result['completion_status'] }}</span></p>
-    <p><strong>Completed At:</strong> {{ result['completed_at'] }}</p>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <div>
+            <h2 style="margin-bottom:4px;">Assessment Result</h2>
+            <p class="helper-text" style="margin:0;">{{ result['title'] }} ({{ result['subject'] }})</p>
+        </div>
+        <span class="badge badge-green">{{ result['completion_status'] }}</span>
+    </div>
 
-    <div class="grid-3" style="margin-top:18px;">
-        <div class="card" style="background-color:#eff6ff; text-align:center; margin-bottom:0;">
-            <div class="helper-text">Marks Obtained</div>
-            <div style="font-size:1.6rem; font-weight:700; color:#1e3a8a;">{{ result['marks_obtained'] }} / {{ result['total_marks'] }}</div>
+    <div style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; margin-bottom:18px;">
+        <p style="margin:0 0 4px;"><strong>Student Name:</strong> {{ result['student_name'] }} ({{ result['identity_number'] }})</p>
+        <p style="margin:0;" class="helper-text">Completed at {{ result['completed_at'] }}</p>
+    </div>
+
+    <div class="grid-3">
+        <div class="stat-card" style="background:var(--primary-soft); border-color:var(--primary-border);">
+            <div class="stat-num">{{ result['marks_obtained'] }} / {{ result['total_marks'] }}</div>
+            <div class="stat-label">Marks Obtained</div>
         </div>
-        <div class="card" style="background-color:#f0fdf4; text-align:center; margin-bottom:0;">
-            <div class="helper-text">Percentage</div>
-            <div style="font-size:1.6rem; font-weight:700; color:#166534;">{{ result['percentage'] }}%</div>
+        <div class="stat-card" style="background:var(--success-soft); border-color:var(--success-border);">
+            <div class="stat-num" style="color:var(--success);">{{ result['percentage'] }}%</div>
+            <div class="stat-label">Percentage</div>
         </div>
-        <div class="card" style="background-color:#f8fafc; text-align:center; margin-bottom:0;">
-            <div class="helper-text">Correct / Wrong</div>
-            <div style="font-size:1.4rem; font-weight:700;">
-                <span style="color:#16a34a;">{{ result['correct_answers'] }}</span> /
-                <span style="color:#dc2626;">{{ result['wrong_answers'] }}</span>
+        <div class="stat-card">
+            <div class="stat-num">
+                <span style="color:var(--success);">{{ result['correct_answers'] }}</span>
+                <span style="color:var(--text-light); font-weight:400;">/</span>
+                <span style="color:var(--danger);">{{ result['wrong_answers'] }}</span>
             </div>
+            <div class="stat-label">Correct / Wrong</div>
         </div>
     </div>
 
-    <div style="margin-top:20px;">
+    <div style="margin-top:22px;">
         <a href="{{ dashboard_url }}" class="btn btn-primary">Return to Dashboard</a>
     </div>
 </div>

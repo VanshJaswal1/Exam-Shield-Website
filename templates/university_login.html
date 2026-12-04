@@ -1,27 +1,32 @@
 {% extends "base.html" %}
 {% block title %}University Login - ExamShield India{% endblock %}
-{% block container_class %}narrow-container{% endblock %}
+{% block container_class %}auth-container{% endblock %}
 
 {% block content %}
 <div class="card">
     <h2>University / Teacher Login</h2>
-    <p class="helper-text">Log in to access student management, exam creation, and live verification alerts.</p>
+    <p class="helper-text" style="margin-bottom:20px;">Sign in to manage students, assessments, and live verification alerts.</p>
 
     <form method="POST">
         <div class="form-group">
             <label for="email">University Email Address</label>
-            <input type="email" id="email" name="email" class="form-control" required>
+            <input type="email" id="email" name="email" class="form-control" placeholder="e.g., faculty@college.edu.in" required>
         </div>
 
         <div class="form-group">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" class="form-control" required>
+            <div class="input-password-wrap">
+                <input type="password" id="password" name="password" class="form-control" required>
+                <button type="button" class="password-toggle-btn" data-toggle-password="password">Show</button>
+            </div>
         </div>
 
-        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px;">
-            <button type="submit" class="btn btn-primary">Login as University</button>
-            <a href="{{ url_for('university_register') }}">New university? Register here</a>
-        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Login as University</button>
     </form>
+
+    <hr class="section-hr">
+    <p class="helper-text" style="text-align:center; margin:0;">
+        New university? <a href="{{ url_for('university_register') }}">Register university account</a>
+    </p>
 </div>
 {% endblock %}

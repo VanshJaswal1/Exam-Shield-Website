@@ -36,13 +36,13 @@
         <h3 style="margin-bottom:0;">Exam Alerts / Student Verification Notifications</h3>
         <span class="badge badge-blue">Auto-refreshing every 4s</span>
     </div>
-    <p class="helper-text">Wrong-face detections and verification alerts appear here automatically.</p>
+    <p class="helper-text" style="margin-bottom:14px;">Wrong-face detections and verification alerts appear here automatically.</p>
 
     <div id="notificationsContainer">
         {% if notifications %}
             {% for n in notifications %}
             <div class="notif-card {% if n['notification_type'] == 'wrong_face' %}notif-alert{% else %}notif-perm{% endif %}">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                <div class="notif-header">
                     <div>
                         <strong>{{ n['student_name'] }}</strong> (Roll: {{ n['roll_number'] }} | ID: {{ n['identity_number'] }})
                         &mdash; <strong>{{ n['target_name'] }}</strong>
@@ -51,7 +51,7 @@
                         {{ n['status'] }}
                     </span>
                 </div>
-                <p style="margin:8px 0;">{{ n['message'] }}</p>
+                <p style="margin:6px 0;">{{ n['message'] }}</p>
                 <div class="helper-text">
                     University/Dept: {{ n['university_name'] }} ({{ n['branch'] }}) |
                     Reason: {{ n['reason'] }} |
@@ -59,7 +59,7 @@
                     Portal Status: {{ n['portal_status'] }} |
                     Time: {{ n['updated_at'] }}
                 </div>
-                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                <div class="notif-actions" style="margin-top:10px;">
                     {% if n['status'] == 'New' %}
                     <form method="POST" action="{{ url_for('update_notification_status', notif_id=n['id']) }}">
                         <input type="hidden" name="status" value="Viewed">
@@ -76,7 +76,7 @@
             </div>
             {% endfor %}
         {% else %}
-            <p class="helper-text">No verification alerts at this time.</p>
+            <div class="empty-state"><p>No verification alerts at this time.</p></div>
         {% endif %}
     </div>
 </section>
@@ -84,13 +84,13 @@
 <!-- 3. Student Permission Requests -->
 <section id="permissions" class="card">
     <h3>Student Permission Requests</h3>
-    <p class="helper-text">Grant temporary single-exam permission only for genuine camera problems. Denied requests keep the exam locked.</p>
+    <p class="helper-text" style="margin-bottom:14px;">Grant temporary single-exam permission only for genuine camera problems. Denied requests keep the exam locked.</p>
 
     <div id="permissionsContainer">
         {% if permission_requests %}
             {% for pr in permission_requests %}
             <div class="notif-card notif-perm">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div class="notif-header">
                     <div>
                         <strong>{{ pr['student_name'] }}</strong> (Roll: {{ pr['roll_number'] }}) &mdash; <strong>{{ pr['target_name'] }}</strong> ({{ pr['target_type']|capitalize }})
                     </div>
@@ -104,7 +104,7 @@
                     {% if pr['decided_at'] %} | Decided at: {{ pr['decided_at'] }} by {{ pr['decided_by_name'] }}{% endif %}
                 </div>
                 {% if pr['status'] == 'Pending' %}
-                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                <div class="notif-actions" style="margin-top:10px;">
                     <form method="POST" action="{{ url_for('teacher_decide_permission', req_id=pr['id']) }}">
                         <input type="hidden" name="decision" value="grant">
                         <button type="submit" class="btn btn-success btn-sm">Grant Permission</button>
@@ -118,7 +118,7 @@
             </div>
             {% endfor %}
         {% else %}
-            <p class="helper-text">No camera permission requests yet.</p>
+            <div class="empty-state"><p>No camera permission requests yet.</p></div>
         {% endif %}
     </div>
 </section>
@@ -126,7 +126,7 @@
 <!-- 4. Student Management -->
 <section id="students" class="card">
     <h3>Student Management &amp; Reference Photograph Upload</h3>
-    <p class="helper-text">Register students for your exams and upload one or more reference photographs for OpenCV LBPH face recognition.</p>
+    <p class="helper-text" style="margin-bottom:16px;">Register students for your exams and upload one or more reference photographs for OpenCV LBPH face recognition.</p>
 
     <form method="POST" action="{{ url_for('university_register_student') }}" enctype="multipart/form-data">
         <div class="form-row">
@@ -168,7 +168,7 @@
         <button type="submit" class="btn btn-primary">Register Student &amp; Upload Reference Photos</button>
     </form>
 
-    <h4 style="margin-top:22px;">Registered Students ({{ students|length }})</h4>
+    <h4 style="margin-top:24px;">Registered Students ({{ students|length }})</h4>
     {% if students %}
         <div class="table-wrap">
             <table>
@@ -185,7 +185,7 @@
                 <tbody>
                     {% for st in students %}
                     <tr>
-                        <td>{{ st['full_name'] }}</td>
+                        <td><strong>{{ st['full_name'] }}</strong></td>
                         <td>{{ st['identity_number'] }}<br><span class="helper-text">Roll: {{ st['roll_number'] }}</span></td>
                         <td>{{ st['email'] }}</td>
                         <td>
@@ -196,7 +196,7 @@
                             {% endif %}
                         </td>
                         <td>
-                            <form method="POST" action="{{ url_for('university_upload_student_photos', student_id=st['id']) }}" enctype="multipart/form-data" style="display:flex; gap:6px; align-items:center;">
+                            <form method="POST" action="{{ url_for('university_upload_student_photos', student_id=st['id']) }}" enctype="multipart/form-data" class="inline-actions">
                                 <input type="file" name="photos" accept=".png,.jpg,.jpeg" multiple required style="max-width:175px; font-size:0.8rem;">
                                 <button type="submit" class="btn btn-outline btn-sm">Upload</button>
                             </form>
@@ -212,7 +212,7 @@
             </table>
         </div>
     {% else %}
-        <p class="helper-text">No students registered under your university yet.</p>
+        <div class="empty-state"><p>No students registered under your university yet.</p></div>
     {% endif %}
 </section>
 
@@ -271,8 +271,8 @@
         <h4>Exam Questions</h4>
         <div id="examQuestionsContainer">
             <div class="question-block">
-                <strong>Question 1</strong>
-                <div class="form-group" style="margin-top:8px;">
+                <div class="question-block-header"><strong>Question 1</strong></div>
+                <div class="form-group">
                     <label>Question Text</label>
                     <input type="text" name="question_text[]" class="form-control" required>
                 </div>
@@ -346,8 +346,8 @@
         <h4>Quiz Questions</h4>
         <div id="quizQuestionsContainer">
             <div class="question-block">
-                <strong>Question 1</strong>
-                <div class="form-group" style="margin-top:8px;">
+                <div class="question-block-header"><strong>Question 1</strong></div>
+                <div class="form-group">
                     <label>Question Text</label>
                     <input type="text" name="question_text[]" class="form-control" required>
                 </div>
@@ -359,7 +359,7 @@
                 </div>
                 <div class="form-group">
                     <label>Correct Answer</label>
-                    <select name="correct_option[]" class="form-control">
+                    <select name="correct_option[]" class="form-control" style="max-width:220px;">
                         <option value="A">Option A</option>
                         <option value="B">Option B</option>
                         <option value="C">Option C</option>
@@ -398,18 +398,20 @@
                 <tbody>
                     {% for e in exams %}
                     <tr>
-                        <td>{{ e['exam_name'] }}</td>
+                        <td><strong>{{ e['exam_name'] }}</strong></td>
                         <td>{{ e['subject'] }}</td>
                         <td>{{ e['exam_date'] }}</td>
                         <td>{{ e['assigned_count'] }}</td>
                         <td>{{ e['attempt_count'] }}</td>
                         <td><span class="badge badge-blue">{{ e['status']|capitalize }}</span></td>
-                        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <td>
                             {% if e['attempt_count'] == 0 %}
-                                <a href="{{ url_for('university_edit_assessment', target_type='exam', target_id=e['id']) }}" class="btn btn-outline btn-sm">Edit</a>
-                                <form method="POST" action="{{ url_for('university_delete_assessment', target_type='exam', target_id=e['id']) }}" onsubmit="return confirm('Delete exam {{ e['exam_name'] }}?');">
-                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                </form>
+                                <div class="inline-actions">
+                                    <a href="{{ url_for('university_edit_assessment', target_type='exam', target_id=e['id']) }}" class="btn btn-outline btn-sm">Edit</a>
+                                    <form method="POST" action="{{ url_for('university_delete_assessment', target_type='exam', target_id=e['id']) }}" onsubmit="return confirm('Delete exam {{ e['exam_name'] }}?');">
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </div>
                             {% else %}
                                 <span class="helper-text">Locked (Attempted)</span>
                             {% endif %}
@@ -420,10 +422,10 @@
             </table>
         </div>
     {% else %}
-        <p class="helper-text">No exams created yet.</p>
+        <div class="empty-state"><p>No exams created yet.</p></div>
     {% endif %}
 
-    <h4 style="margin-top:20px;">Created Quizzes</h4>
+    <h4 style="margin-top:22px;">Created Quizzes</h4>
     {% if quizzes %}
         <div class="table-wrap">
             <table>
@@ -440,17 +442,19 @@
                 <tbody>
                     {% for q in quizzes %}
                     <tr>
-                        <td>{{ q['quiz_name'] }}</td>
+                        <td><strong>{{ q['quiz_name'] }}</strong></td>
                         <td>{{ q['subject'] }}</td>
                         <td>{{ q['assigned_count'] }}</td>
                         <td>{{ q['attempt_count'] }}</td>
                         <td><span class="badge badge-blue">{{ q['status']|capitalize }}</span></td>
-                        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <td>
                             {% if q['attempt_count'] == 0 %}
-                                <a href="{{ url_for('university_edit_assessment', target_type='quiz', target_id=q['id']) }}" class="btn btn-outline btn-sm">Edit</a>
-                                <form method="POST" action="{{ url_for('university_delete_assessment', target_type='quiz', target_id=q['id']) }}" onsubmit="return confirm('Delete quiz {{ q['quiz_name'] }}?');">
-                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                </form>
+                                <div class="inline-actions">
+                                    <a href="{{ url_for('university_edit_assessment', target_type='quiz', target_id=q['id']) }}" class="btn btn-outline btn-sm">Edit</a>
+                                    <form method="POST" action="{{ url_for('university_delete_assessment', target_type='quiz', target_id=q['id']) }}" onsubmit="return confirm('Delete quiz {{ q['quiz_name'] }}?');">
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </div>
                             {% else %}
                                 <span class="helper-text">Locked (Attempted)</span>
                             {% endif %}
@@ -461,10 +465,10 @@
             </table>
         </div>
     {% else %}
-        <p class="helper-text">No quizzes created yet.</p>
+        <div class="empty-state"><p>No quizzes created yet.</p></div>
     {% endif %}
 
-    <h4 style="margin-top:20px;">Student Results</h4>
+    <h4 style="margin-top:22px;">Student Results</h4>
     {% if results %}
         <div class="table-wrap">
             <table>
@@ -482,7 +486,7 @@
                 <tbody>
                     {% for r in results %}
                     <tr>
-                        <td>{{ r['student_name'] }}</td>
+                        <td><strong>{{ r['student_name'] }}</strong></td>
                         <td>{{ r['roll_number'] }} ({{ r['identity_number'] }})</td>
                         <td>{{ r['title'] }} ({{ r['target_type']|capitalize }})</td>
                         <td>{{ r['marks_obtained'] }}/{{ r['total_marks'] }}</td>
@@ -495,7 +499,7 @@
             </table>
         </div>
     {% else %}
-        <p class="helper-text">No student results recorded yet.</p>
+        <div class="empty-state"><p>No student results recorded yet.</p></div>
     {% endif %}
 </section>
 {% endblock %}
@@ -530,7 +534,7 @@
 
             const notifBox = document.getElementById("notificationsContainer");
             if (data.notifications.length === 0) {
-                notifBox.innerHTML = '<p class="helper-text">No verification alerts at this time.</p>';
+                notifBox.innerHTML = '<div class="empty-state"><p>No verification alerts at this time.</p></div>';
             } else {
                 notifBox.innerHTML = data.notifications.map(n => {
                     const cardClass = n.notification_type === "wrong_face" ? "notif-alert" : "notif-perm";
@@ -543,14 +547,14 @@
                     }
                     return `
                         <div class="notif-card ${cardClass}">
-                            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                            <div class="notif-header">
                                 <div>
                                     <strong>${escapeHtml(n.student_name)}</strong> (Roll: ${escapeHtml(n.roll_number)} | ID: ${escapeHtml(n.identity_number)})
                                     &mdash; <strong>${escapeHtml(n.target_name)}</strong>
                                 </div>
                                 <span class="badge ${badgeClass(n.status)}">${escapeHtml(n.status)}</span>
                             </div>
-                            <p style="margin:8px 0;">${escapeHtml(n.message)}</p>
+                            <p style="margin:6px 0;">${escapeHtml(n.message)}</p>
                             <div class="helper-text">
                                 University/Dept: ${escapeHtml(n.university_name)} (${escapeHtml(n.branch)}) |
                                 Reason: ${escapeHtml(n.reason)} |
@@ -558,7 +562,7 @@
                                 Portal Status: ${escapeHtml(n.portal_status)} |
                                 Time: ${escapeHtml(n.updated_at)}
                             </div>
-                            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">${actionsHtml}</div>
+                            <div class="notif-actions" style="margin-top:10px;">${actionsHtml}</div>
                         </div>
                     `;
                 }).join("");
@@ -566,13 +570,13 @@
 
             const permBox = document.getElementById("permissionsContainer");
             if (data.permission_requests.length === 0) {
-                permBox.innerHTML = '<p class="helper-text">No camera permission requests yet.</p>';
+                permBox.innerHTML = '<div class="empty-state"><p>No camera permission requests yet.</p></div>';
             } else {
                 permBox.innerHTML = data.permission_requests.map(pr => {
                     let buttonsHtml = "";
                     if (pr.status === "Pending") {
                         buttonsHtml = `
-                            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                            <div class="notif-actions" style="margin-top:10px;">
                                 <form method="POST" action="/university/permissions/${pr.id}/decide">
                                     <input type="hidden" name="decision" value="grant">
                                     <button type="submit" class="btn btn-success btn-sm">Grant Permission</button>
@@ -587,7 +591,7 @@
                     const decidedInfo = pr.decided_at ? ` | Decided at: ${escapeHtml(pr.decided_at)} by ${escapeHtml(pr.decided_by_name || "Teacher")}` : "";
                     return `
                         <div class="notif-card notif-perm">
-                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <div class="notif-header">
                                 <div><strong>${escapeHtml(pr.student_name)}</strong> (Roll: ${escapeHtml(pr.roll_number)}) &mdash; <strong>${escapeHtml(pr.target_name)}</strong> (${escapeHtml(pr.target_type)})</div>
                                 <span class="badge ${badgeClass(pr.status)}">${escapeHtml(pr.status)}</span>
                             </div>

@@ -3,21 +3,20 @@
 
 {% block content %}
 <div class="page-header">
-    <h2>University / Teacher Profile</h2>
+    <div class="page-header-text">
+        <h2>University / Teacher Profile</h2>
+        <p>{{ teacher['university_name'] }} &mdash; {{ teacher['department'] }}</p>
+    </div>
 </div>
 
 <div class="card">
-    <div class="grid-2">
-        <div>
-            <p><strong>University Name:</strong><br>{{ teacher['university_name'] }}</p>
-            <p><strong>State:</strong><br>{{ teacher['university_state'] }}</p>
-            <p><strong>Department:</strong><br>{{ teacher['department'] }}</p>
-        </div>
-        <div>
-            <p><strong>Teacher / Administrator:</strong><br>{{ teacher['full_name'] }}</p>
-            <p><strong>Designation:</strong><br>{{ teacher['designation'] }}</p>
-            <p><strong>Email:</strong><br>{{ teacher['email'] }}</p>
-        </div>
+    <div class="profile-details-grid">
+        <p><strong>University Name:</strong><br>{{ teacher['university_name'] }}</p>
+        <p><strong>State:</strong><br>{{ teacher['university_state'] }}</p>
+        <p><strong>Department:</strong><br>{{ teacher['department'] }}</p>
+        <p><strong>Teacher / Administrator:</strong><br>{{ teacher['full_name'] }}</p>
+        <p><strong>Designation:</strong><br>{{ teacher['designation'] }}</p>
+        <p><strong>Email:</strong><br>{{ teacher['email'] }}</p>
     </div>
 </div>
 
@@ -25,33 +24,33 @@
     <div class="stat-card">
         <div class="stat-num">{{ stats.photos }}</div>
         <div class="stat-label">Authorized Photos</div>
-        <a href="{{ url_for('university_photos') }}" class="btn btn-outline btn-sm" style="margin-top:8px;">Manage</a>
+        <a href="{{ url_for('university_photos') }}" class="btn btn-outline btn-sm" style="margin-top:10px;">Manage</a>
     </div>
     <div class="stat-card">
         <div class="stat-num">{{ stats.exams }}</div>
         <div class="stat-label">Exams Created</div>
-        <a href="{{ url_for('university_create_exam') }}" class="btn btn-primary btn-sm" style="margin-top:8px;">Create New</a>
+        <a href="{{ url_for('university_create_exam') }}" class="btn btn-primary btn-sm" style="margin-top:10px;">Create New</a>
     </div>
     <div class="stat-card">
         <div class="stat-num">{{ stats.quizzes }}</div>
         <div class="stat-label">Quizzes Created</div>
-        <a href="{{ url_for('university_create_quiz') }}" class="btn btn-primary btn-sm" style="margin-top:8px;">Create New</a>
+        <a href="{{ url_for('university_create_quiz') }}" class="btn btn-primary btn-sm" style="margin-top:10px;">Create New</a>
     </div>
     <div class="stat-card">
-        <div class="stat-num" style="color:{% if stats.alerts > 0 %}#dc2626{% else %}#16a34a{% endif %};">{{ stats.alerts }}</div>
+        <div class="stat-num" style="color:{% if stats.alerts > 0 %}var(--danger){% else %}var(--success){% endif %};">{{ stats.alerts }}</div>
         <div class="stat-label">Pending Alerts</div>
-        <a href="{{ url_for('university_alerts') }}" class="btn btn-outline btn-sm" style="margin-top:8px;">View Alerts</a>
+        <a href="{{ url_for('university_alerts') }}" class="btn btn-outline btn-sm" style="margin-top:10px;">View Alerts</a>
     </div>
 </div>
 
-<div class="card" style="margin-top:16px;">
+<div class="card" style="margin-top:20px;">
     <h3>Quick Actions</h3>
-    <div style="display:flex; flex-wrap:wrap; gap:12px;">
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
         <a href="{{ url_for('university_photos') }}" class="btn btn-outline">Upload Authorized Photos</a>
         <a href="{{ url_for('university_create_exam') }}" class="btn btn-primary">Create Exam</a>
         <a href="{{ url_for('university_create_quiz') }}" class="btn btn-primary">Create Quiz</a>
-        <a href="{{ url_for('university_manage') }}" class="btn btn-secondary">Manage Exams & Quizzes</a>
-        <a href="{{ url_for('university_results') }}" class="btn btn-primary">Check Student Results</a>
+        <a href="{{ url_for('university_manage') }}" class="btn btn-secondary">Manage Exams &amp; Quizzes</a>
+        <a href="{{ url_for('university_results') }}" class="btn btn-outline">Check Student Results</a>
         <a href="{{ url_for('university_alerts') }}" class="btn btn-warning">View Alerts {% if stats.alerts > 0 %}<span class="badge badge-red">{{ stats.alerts }}</span>{% endif %}</a>
         <a href="{{ url_for('university_permissions') }}" class="btn btn-secondary">Permission Requests {% if stats.permissions > 0 %}<span class="badge badge-yellow">{{ stats.permissions }}</span>{% endif %}</a>
     </div>

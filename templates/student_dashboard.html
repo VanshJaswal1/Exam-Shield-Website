@@ -6,7 +6,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
         <div>
             <h2 style="margin-bottom:4px;">Student Dashboard</h2>
-            <p class="helper-text" style="margin:0;">Welcome, {{ student['full_name'] }} ({{ student['identity_number'] }})</p>
+            <p class="helper-text" style="margin:0;">Welcome, <strong>{{ student['full_name'] }}</strong> ({{ student['identity_number'] }})</p>
         </div>
         <a href="{{ url_for('exam_entry') }}" class="btn btn-primary">Enter Exam / Quiz Portal</a>
     </div>
@@ -28,14 +28,16 @@
         {% if student['profile_photo_path'] %}
             <img src="{{ url_for('student_profile_photo', student_id=student['id']) }}" alt="Profile Photo" class="profile-photo">
         {% else %}
-            <div class="profile-photo" style="display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:#64748b;">No Photo</div>
+            <div class="profile-photo">No Photo</div>
         {% endif %}
-        <div style="flex:1; min-width:240px;">
+        <div class="profile-details-grid">
             <p><strong>Student Name:</strong> {{ student['full_name'] }}</p>
-            <p><strong>Student Identity Number:</strong> <span class="badge badge-blue">{{ student['identity_number'] }}</span> (Roll No: {{ student['roll_number'] }})</p>
-            <p><strong>University:</strong> {{ student['university_name'] }} | <strong>State:</strong> {{ student['state'] }}</p>
-            <p><strong>Course:</strong> {{ student['course'] }} | <strong>Branch:</strong> {{ student['branch'] }} | <strong>Semester:</strong> {{ student['semester'] }}</p>
-            <p><strong>Face Reference Photos Registered:</strong>
+            <p><strong>Identity Number:</strong> <span class="badge badge-blue">{{ student['identity_number'] }}</span> <span class="helper-text">(Roll: {{ student['roll_number'] }})</span></p>
+            <p><strong>University:</strong> {{ student['university_name'] }}</p>
+            <p><strong>State:</strong> {{ student['state'] }}</p>
+            <p><strong>Course / Branch:</strong> {{ student['course'] }} &middot; {{ student['branch'] }}</p>
+            <p><strong>Semester:</strong> {{ student['semester'] }}</p>
+            <p><strong>Face Reference Photos:</strong>
                 {% if face_count > 0 %}
                     <span class="badge badge-green">{{ face_count }} Registered</span>
                 {% else %}
@@ -45,9 +47,9 @@
         </div>
     </div>
 
-    <details style="margin-top:14px;">
-        <summary style="cursor:pointer; font-weight:600; color:#1d4ed8;">Edit Basic Profile Information</summary>
-        <form method="POST" action="{{ url_for('student_profile_update') }}" style="margin-top:12px;">
+    <details style="margin-top:16px;">
+        <summary>Edit Basic Profile Information</summary>
+        <form method="POST" action="{{ url_for('student_profile_update') }}" style="margin-top:14px;">
             <div class="form-row">
                 <div class="form-group">
                     <label>Full Name</label>
@@ -108,7 +110,7 @@
                 <tbody>
                     {% for q in assigned_quizzes %}
                     <tr>
-                        <td>{{ q['quiz_name'] }}</td>
+                        <td><strong>{{ q['quiz_name'] }}</strong></td>
                         <td>{{ q['subject'] }}</td>
                         <td><span class="badge badge-blue">{{ q['quiz_status']|capitalize }}</span></td>
                         <td>
@@ -122,7 +124,7 @@
                             {% if q['result_id'] %}
                                 {{ q['marks_obtained'] }}/{{ q['res_total'] }} ({{ q['percentage'] }}%)
                             {% else %}
-                                -
+                                <span class="helper-text">&mdash;</span>
                             {% endif %}
                         </td>
                         <td>
@@ -140,7 +142,7 @@
             </table>
         </div>
     {% else %}
-        <p class="helper-text">No teacher-assigned quizzes yet.</p>
+        <div class="empty-state"><p>No teacher-assigned quizzes yet.</p></div>
     {% endif %}
 </section>
 
@@ -164,7 +166,7 @@
                 <tbody>
                     {% for e in assigned_exams %}
                     <tr>
-                        <td>{{ e['exam_name'] }}</td>
+                        <td><strong>{{ e['exam_name'] }}</strong></td>
                         <td>{{ e['subject'] }}</td>
                         <td>{{ e['exam_date'] }}</td>
                         <td>{{ e['duration_minutes'] }} mins</td>
@@ -179,7 +181,7 @@
                             {% if e['result_id'] %}
                                 {{ e['marks_obtained'] }}/{{ e['res_total'] }} ({{ e['percentage'] }}%)
                             {% else %}
-                                -
+                                <span class="helper-text">&mdash;</span>
                             {% endif %}
                         </td>
                         <td>
@@ -197,14 +199,14 @@
             </table>
         </div>
     {% else %}
-        <p class="helper-text">No examinations assigned yet.</p>
+        <div class="empty-state"><p>No examinations assigned yet.</p></div>
     {% endif %}
 </section>
 
 <!-- 4. Make a Quiz (Student Practice Quizzes) -->
 <section id="make-quiz" class="card">
     <h3>Make a Quiz (Practice)</h3>
-    <p class="helper-text">Create your own practice multiple-choice quizzes to test yourself.</p>
+    <p class="helper-text" style="margin-bottom:16px;">Create your own practice multiple-choice quizzes to test yourself.</p>
 
     <form method="POST" action="{{ url_for('create_practice_quiz') }}">
         <div class="form-row">
@@ -220,8 +222,10 @@
 
         <div id="practiceQuestionsContainer">
             <div class="question-block">
-                <strong>Question 1</strong>
-                <div class="form-group" style="margin-top:8px;">
+                <div class="question-block-header">
+                    <strong>Question 1</strong>
+                </div>
+                <div class="form-group">
                     <label>Question Text</label>
                     <input type="text" name="question_text[]" class="form-control" required>
                 </div>
@@ -233,7 +237,7 @@
                 </div>
                 <div class="form-group">
                     <label>Correct Answer</label>
-                    <select name="correct_option[]" class="form-control">
+                    <select name="correct_option[]" class="form-control" style="max-width:220px;">
                         <option value="A">Option A</option>
                         <option value="B">Option B</option>
                         <option value="C">Option C</option>
@@ -250,7 +254,7 @@
     </form>
 
     {% if practice_quizzes %}
-        <h4 style="margin-top:20px;">Your Saved Practice Quizzes</h4>
+        <h4 style="margin-top:22px;">Your Saved Practice Quizzes</h4>
         <div class="table-wrap">
             <table>
                 <thead>
@@ -264,7 +268,7 @@
                 <tbody>
                     {% for pq in practice_quizzes %}
                     <tr>
-                        <td>{{ pq['quiz_name'] }}</td>
+                        <td><strong>{{ pq['quiz_name'] }}</strong></td>
                         <td>{{ pq['subject'] }}</td>
                         <td>{{ pq['question_count'] }}</td>
                         <td><a href="{{ url_for('attempt_practice_quiz', quiz_id=pq['id']) }}" class="btn btn-primary btn-sm">Attempt Practice Quiz</a></td>
@@ -297,12 +301,12 @@
                 <tbody>
                     {% for r in results %}
                     <tr>
-                        <td>{{ r['title'] }} <span class="badge badge-gray">{{ r['target_type']|capitalize }}</span></td>
+                        <td><strong>{{ r['title'] }}</strong> <span class="badge badge-gray">{{ r['target_type']|capitalize }}</span></td>
                         <td>{{ r['marks_obtained'] }}</td>
                         <td>{{ r['total_marks'] }}</td>
                         <td>{{ r['percentage'] }}%</td>
-                        <td>{{ r['correct_answers'] }}</td>
-                        <td>{{ r['wrong_answers'] }}</td>
+                        <td><span class="score-good">{{ r['correct_answers'] }}</span></td>
+                        <td><span class="score-low">{{ r['wrong_answers'] }}</span></td>
                         <td>{{ r['completed_at'] }}</td>
                         <td><a href="{{ url_for('view_result', result_id=r['id']) }}" class="btn btn-secondary btn-sm">View</a></td>
                     </tr>
@@ -311,14 +315,14 @@
             </table>
         </div>
     {% else %}
-        <p class="helper-text">No completed exam or quiz results yet.</p>
+        <div class="empty-state"><p>No completed exam or quiz results yet.</p></div>
     {% endif %}
 </section>
 
 <!-- 6. Books & Notes -->
 <section id="books-notes" class="card">
     <h3>Books &amp; Notes</h3>
-    <p class="helper-text">This section is reserved for future adding, uploading, buying, or selling of study books and notes.</p>
+    <p class="helper-text" style="margin-bottom:14px;">This section is reserved for future adding, uploading, buying, or selling of study books and notes.</p>
     {% if books_notes %}
         <ul>
             {% for item in books_notes %}
@@ -326,7 +330,7 @@
             {% endfor %}
         </ul>
     {% else %}
-        <div class="alert alert-info" style="margin-bottom:0;">No books or notes available yet.</div>
+        <div class="alert alert-info" style="margin-bottom:0;"><div class="alert-content">No books or notes available yet.</div></div>
     {% endif %}
 </section>
 {% endblock %}

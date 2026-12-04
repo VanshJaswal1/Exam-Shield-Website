@@ -3,7 +3,10 @@
 
 {% block content %}
 <div class="page-header">
-    <h2>Check Results</h2>
+    <div class="page-header-text">
+        <h2>Check Results</h2>
+        <p>Review your completed examination and quiz scores.</p>
+    </div>
 </div>
 
 <div class="card">
@@ -31,16 +34,12 @@
                         <td>{{ r['subject'] }}</td>
                         <td><strong>{{ r['marks_obtained'] }}/{{ r['total_marks'] }}</strong></td>
                         <td>
-                            {% if r['percentage'] >= 60 %}
-                                <span style="color:#16a34a; font-weight:700;">{{ r['percentage'] }}%</span>
-                            {% elif r['percentage'] >= 40 %}
-                                <span style="color:#d97706; font-weight:700;">{{ r['percentage'] }}%</span>
-                            {% else %}
-                                <span style="color:#dc2626; font-weight:700;">{{ r['percentage'] }}%</span>
-                            {% endif %}
+                            <span class="{% if r['percentage'] >= 60 %}score-good{% elif r['percentage'] >= 40 %}score-mid{% else %}score-low{% endif %}">
+                                {{ r['percentage'] }}%
+                            </span>
                         </td>
-                        <td><span style="color:#16a34a; font-weight:600;">{{ r['correct_answers'] }}</span></td>
-                        <td><span style="color:#dc2626; font-weight:600;">{{ r['wrong_answers'] }}</span></td>
+                        <td><span class="score-good">{{ r['correct_answers'] }}</span></td>
+                        <td><span class="score-low">{{ r['wrong_answers'] }}</span></td>
                         <td><span class="helper-text">{{ r['completed_at'] }}</span></td>
                         <td><a href="{{ url_for('view_result', result_id=r['id']) }}" class="btn btn-secondary btn-sm">View</a></td>
                     </tr>
@@ -49,7 +48,9 @@
             </table>
         </div>
     {% else %}
-        <div class="alert alert-info" style="margin-bottom:0;">No completed exam or quiz results yet. Complete an exam or quiz to see your results here.</div>
+        <div class="empty-state">
+            <p>No completed exam or quiz results yet. Complete an exam or quiz to see your results here.</p>
+        </div>
     {% endif %}
 </div>
 {% endblock %}

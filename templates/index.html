@@ -3,26 +3,45 @@
 
 {% block content %}
 <div class="hero-box">
+    <span class="hero-eyebrow">Academic Biometric Verification</span>
     <h1>ExamShield India</h1>
-    <p>Biometric Student Examination Portal for Indian Colleges and Universities</p>
+    <p>A calm, reliable biometric examination portal for Indian colleges and universities.</p>
 </div>
 
 <div class="grid-2">
     <div class="card role-card">
-        <h2>Join as Student</h2>
-        <p>Register with your Indian college details, capture a live webcam photograph, attempt assigned exams or quizzes with biometric verification, and check your results.</p>
+        <div>
+            <div class="role-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                </svg>
+            </div>
+            <h2>Student Portal</h2>
+            <p>Register with your college details, capture a live photograph, take assigned exams or quizzes after biometric verification, and review your results.</p>
+        </div>
         <div class="role-actions">
-            <a href="{{ url_for('student_register') }}" class="btn btn-primary btn-lg">Join as Student (Register)</a>
-            <a href="{{ url_for('student_login') }}" class="btn btn-outline btn-lg">Student Login</a>
+            <a href="{{ url_for('student_register') }}" class="btn btn-primary">Register as Student</a>
+            <a href="{{ url_for('student_login') }}" class="btn btn-outline">Student Login</a>
         </div>
     </div>
 
     <div class="card role-card">
-        <h2>Join as University</h2>
-        <p>Register your Indian university or college department, upload student reference photographs, create password-protected exams and quizzes, and monitor verification alerts.</p>
+        <div>
+            <div class="role-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18"/>
+                    <path d="M5 21V7l7-4 7 4v14"/>
+                    <path d="M9 21v-4h6v4"/>
+                    <path d="M9 10h.01M15 10h.01M9 14h.01M15 14h.01"/>
+                </svg>
+            </div>
+            <h2>University Portal</h2>
+            <p>Set up your college department, upload student reference photographs, create password-protected exams and quizzes, and monitor verification alerts.</p>
+        </div>
         <div class="role-actions">
-            <a href="{{ url_for('university_register') }}" class="btn btn-primary btn-lg">Join as University (Register)</a>
-            <a href="{{ url_for('university_login') }}" class="btn btn-outline btn-lg">University Login</a>
+            <a href="{{ url_for('university_register') }}" class="btn btn-primary">Register University</a>
+            <a href="{{ url_for('university_login') }}" class="btn btn-outline">University Login</a>
         </div>
     </div>
 </div>

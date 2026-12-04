@@ -3,7 +3,9 @@
 
 {% block content %}
 <div class="page-header">
-    <h2>My Profile</h2>
+    <div class="page-header-text">
+        <h2>My Profile</h2>
+    </div>
     <a href="{{ url_for('exam_entry') }}" class="btn btn-primary">Enter Exam / Quiz</a>
 </div>
 
@@ -14,19 +16,20 @@
         {% else %}
             <div class="profile-photo">No Photo</div>
         {% endif %}
-        <div style="flex:1; min-width:220px;">
-            <h3 style="margin:0 0 6px;">{{ student['full_name'] }}</h3>
-            <p style="margin:4px 0;"><strong>Identity Number:</strong> <span class="badge badge-blue">{{ student['identity_number'] }}</span></p>
-            <p style="margin:4px 0;"><strong>Roll Number:</strong> {{ student['roll_number'] }}</p>
-            <p style="margin:4px 0;"><strong>University:</strong> {{ student['university_name'] }}</p>
-            <p style="margin:4px 0;"><strong>State:</strong> {{ student['state'] }}</p>
-            <p style="margin:4px 0;"><strong>Course:</strong> {{ student['course'] }} &nbsp;|&nbsp; <strong>Branch:</strong> {{ student['branch'] }} &nbsp;|&nbsp; <strong>Semester:</strong> {{ student['semester'] }}</p>
-            <p style="margin:4px 0;"><strong>Email:</strong> {{ student['email'] }}</p>
-            <p style="margin:4px 0;"><strong>Face References Registered:</strong>
+        <div class="profile-details-grid">
+            <p><strong>Name:</strong> {{ student['full_name'] }}</p>
+            <p><strong>Identity Number:</strong> <span class="badge badge-blue">{{ student['identity_number'] }}</span></p>
+            <p><strong>Roll Number:</strong> {{ student['roll_number'] }}</p>
+            <p><strong>University:</strong> {{ student['university_name'] }}</p>
+            <p><strong>State:</strong> {{ student['state'] }}</p>
+            <p><strong>Course / Branch:</strong> {{ student['course'] }} &middot; {{ student['branch'] }}</p>
+            <p><strong>Semester:</strong> {{ student['semester'] }}</p>
+            <p><strong>Email:</strong> {{ student['email'] }}</p>
+            <p><strong>Face References:</strong>
                 {% if face_count > 0 %}
                     <span class="badge badge-green">{{ face_count }} Photo(s)</span>
                 {% else %}
-                    <span class="badge badge-yellow">None – Ask teacher to upload photos</span>
+                    <span class="badge badge-yellow">None &ndash; Ask teacher to upload photos</span>
                 {% endif %}
             </p>
         </div>
@@ -72,9 +75,9 @@
     </form>
 </div>
 
-<div class="card" style="border-color:#fca5a5;">
+<div class="card" style="border-color:var(--danger-border);">
     <h3 style="color:#991b1b;">Delete Demo Data</h3>
-    <p class="helper-text">This permanently deletes your account, photos, and all identity documents from this demonstration system.</p>
+    <p class="helper-text" style="margin-bottom:14px;">This permanently deletes your account, photos, and all identity documents from this demonstration system.</p>
     <form method="POST" action="{{ url_for('student_delete_demo_data') }}" onsubmit="return confirm('Permanently delete your demo account and all data?');">
         <button type="submit" class="btn btn-danger btn-sm">Delete My Demo Account</button>
     </form>

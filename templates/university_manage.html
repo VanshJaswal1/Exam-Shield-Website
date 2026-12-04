@@ -1,16 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Manage Exams & Quizzes – ExamShield India{% endblock %}
+{% block title %}Manage Exams & Quizzes - ExamShield India{% endblock %}
 
 {% block content %}
 <div class="page-header">
-    <h2>Manage Exams &amp; Quizzes</h2>
-    <p>View, edit, or delete your exams and quizzes. See student results below.</p>
+    <div class="page-header-text">
+        <h2>Manage Exams &amp; Quizzes</h2>
+        <p>View, edit, or delete your exams and quizzes, and review student results below.</p>
+    </div>
 </div>
 
-<!-- ===== EXAMS TABLE ===== -->
-<div class="card" style="margin-bottom:2rem;">
-    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;">📋 Created Exams</h3>
+<!-- Exams Table -->
+<div class="card">
+    <div class="card-header">
+        <h3>Created Exams</h3>
         <a href="{{ url_for('university_create_exam') }}" class="btn btn-primary btn-sm">+ New Exam</a>
     </div>
 
@@ -61,16 +63,17 @@
                     </td>
                     <td>
                         {% if exam.attempt_count == 0 %}
-                            <a href="{{ url_for('university_edit_assessment', target_type='exam', target_id=exam.id) }}"
-                               class="btn btn-secondary btn-sm">Edit</a>
-                            <form method="POST"
-                                  action="{{ url_for('university_delete_assessment', target_type='exam', target_id=exam.id) }}"
-                                  style="display:inline;"
-                                  onsubmit="return confirm('Delete exam &quot;{{ exam.exam_name }}&quot;? This cannot be undone.');">
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                            </form>
+                            <div class="inline-actions">
+                                <a href="{{ url_for('university_edit_assessment', target_type='exam', target_id=exam.id) }}"
+                                   class="btn btn-secondary btn-sm">Edit</a>
+                                <form method="POST"
+                                      action="{{ url_for('university_delete_assessment', target_type='exam', target_id=exam.id) }}"
+                                      onsubmit="return confirm('Delete exam &quot;{{ exam.exam_name }}&quot;? This cannot be undone.');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </div>
                         {% else %}
-                            <span style="color:#888;font-size:0.85rem;">Locked ({{ exam.attempt_count }} attempt{{ 's' if exam.attempt_count != 1 }})</span>
+                            <span class="helper-text">Locked ({{ exam.attempt_count }} attempt{{ 's' if exam.attempt_count != 1 }})</span>
                         {% endif %}
                     </td>
                 </tr>
@@ -80,15 +83,15 @@
     </div>
     {% else %}
     <div class="empty-state">
-        <p>No exams created yet. <a href="{{ url_for('university_create_exam') }}">Create your first exam →</a></p>
+        <p>No exams created yet. <a href="{{ url_for('university_create_exam') }}">Create your first exam &rarr;</a></p>
     </div>
     {% endif %}
 </div>
 
-<!-- ===== QUIZZES TABLE ===== -->
-<div class="card" style="margin-bottom:2rem;">
-    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;">📝 Created Quizzes</h3>
+<!-- Quizzes Table -->
+<div class="card">
+    <div class="card-header">
+        <h3>Created Quizzes</h3>
         <a href="{{ url_for('university_create_quiz') }}" class="btn btn-primary btn-sm">+ New Quiz</a>
     </div>
 
@@ -135,16 +138,17 @@
                     </td>
                     <td>
                         {% if quiz.attempt_count == 0 %}
-                            <a href="{{ url_for('university_edit_assessment', target_type='quiz', target_id=quiz.id) }}"
-                               class="btn btn-secondary btn-sm">Edit</a>
-                            <form method="POST"
-                                  action="{{ url_for('university_delete_assessment', target_type='quiz', target_id=quiz.id) }}"
-                                  style="display:inline;"
-                                  onsubmit="return confirm('Delete quiz &quot;{{ quiz.quiz_name }}&quot;?');">
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                            </form>
+                            <div class="inline-actions">
+                                <a href="{{ url_for('university_edit_assessment', target_type='quiz', target_id=quiz.id) }}"
+                                   class="btn btn-secondary btn-sm">Edit</a>
+                                <form method="POST"
+                                      action="{{ url_for('university_delete_assessment', target_type='quiz', target_id=quiz.id) }}"
+                                      onsubmit="return confirm('Delete quiz &quot;{{ quiz.quiz_name }}&quot;?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </div>
                         {% else %}
-                            <span style="color:#888;font-size:0.85rem;">Locked ({{ quiz.attempt_count }} attempt{{ 's' if quiz.attempt_count != 1 }})</span>
+                            <span class="helper-text">Locked ({{ quiz.attempt_count }} attempt{{ 's' if quiz.attempt_count != 1 }})</span>
                         {% endif %}
                     </td>
                 </tr>
@@ -154,15 +158,15 @@
     </div>
     {% else %}
     <div class="empty-state">
-        <p>No quizzes created yet. <a href="{{ url_for('university_create_quiz') }}">Create your first quiz →</a></p>
+        <p>No quizzes created yet. <a href="{{ url_for('university_create_quiz') }}">Create your first quiz &rarr;</a></p>
     </div>
     {% endif %}
 </div>
 
-<!-- ===== STUDENT RESULTS TABLE ===== -->
+<!-- Student Results Table -->
 <div class="card">
     <div class="card-header">
-        <h3 style="margin:0;">📊 Student Results</h3>
+        <h3>Student Results</h3>
     </div>
 
     {% if results %}
@@ -186,7 +190,7 @@
                 {% for r in results %}
                 <tr>
                     <td>{{ loop.index }}</td>
-                    <td>{{ r.student_name }}</td>
+                    <td><strong>{{ r.student_name }}</strong></td>
                     <td>{{ r.roll_number }}</td>
                     <td>{{ r.title }}</td>
                     <td>
@@ -197,9 +201,9 @@
                     <td>{{ r.marks_obtained }} / {{ r.total_marks }}</td>
                     <td>
                         {% set pct = ((r.marks_obtained / r.total_marks) * 100) | round(1) if r.total_marks > 0 else 0 %}
-                        <strong style="color:{% if pct >= 60 %}green{% elif pct >= 35 %}orange{% else %}red{% endif %};">
+                        <span class="{% if pct >= 60 %}score-good{% elif pct >= 35 %}score-mid{% else %}score-low{% endif %}">
                             {{ pct }}%
-                        </strong>
+                        </span>
                     </td>
                     <td>
                         {% if r.completion_status == 'completed' %}
@@ -208,7 +212,7 @@
                             <span class="badge badge-yellow">{{ r.completion_status | capitalize }}</span>
                         {% endif %}
                     </td>
-                    <td>{{ r.completed_at[:16] if r.completed_at else '—' }}</td>
+                    <td>{{ r.completed_at[:16] if r.completed_at else '&mdash;' }}</td>
                     <td>
                         <a href="{{ url_for('view_result', result_id=r.id) }}" class="btn btn-secondary btn-sm">View</a>
                     </td>
