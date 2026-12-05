@@ -76,22 +76,6 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
-    const sidebarToggle = document.getElementById("sidebarToggleBtn");
-    const sidebar = document.getElementById("appSidebar");
-    const backdrop = document.getElementById("sidebarBackdrop");
-    if (sidebarToggle && sidebar) {
-        sidebarToggle.addEventListener("click", function() {
-            sidebar.classList.toggle("is-open");
-            if (backdrop) backdrop.classList.toggle("is-open");
-        });
-    }
-    if (backdrop && sidebar) {
-        backdrop.addEventListener("click", function() {
-            sidebar.classList.remove("is-open");
-            backdrop.classList.remove("is-open");
-        });
-    }
-
     document.querySelectorAll("[data-toggle-password]").forEach(function(btn) {
         btn.addEventListener("click", function() {
             const input = document.getElementById(btn.getAttribute("data-toggle-password"));
