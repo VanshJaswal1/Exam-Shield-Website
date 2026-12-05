@@ -1,41 +1,45 @@
 {% extends "base.html" %}
-{% block title %}Manage Exams & Quizzes - ExamShield India{% endblock %}
+{% block title %}Manage Exams &amp; Quizzes - ExamShield India{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div class="page-header-text">
         <h2>Manage Exams &amp; Quizzes</h2>
-        <p>View, edit, or delete your exams and quizzes, and review student results below.</p>
+        <p>Search, toggle status, edit, or review student results across all assessments.</p>
+    </div>
+    <div class="inline-actions">
+        <a href="{{ url_for('university_create_exam') }}" class="btn btn-primary btn-sm">+ New Exam</a>
+        <a href="{{ url_for('university_create_quiz') }}" class="btn btn-outline btn-sm">+ New Quiz</a>
     </div>
 </div>
 
-<!-- Exams Table -->
+<div class="card" style="padding:16px 20px;">
+    <div class="toolbar" style="margin-bottom:0;">
+        <input type="text" id="manageSearchInput" class="form-control" placeholder="Search exams, quizzes, subjects, or student results..." style="max-width:380px;">
+        <div class="toolbar-group">
+            <button type="button" class="filter-pill is-active" data-status-filter="all">All</button>
+            <button type="button" class="filter-pill" data-status-filter="active">Active</button>
+            <button type="button" class="filter-pill" data-status-filter="scheduled">Scheduled</button>
+            <button type="button" class="filter-pill" data-status-filter="closed">Closed</button>
+        </div>
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header">
-        <h3>Created Exams</h3>
-        <a href="{{ url_for('university_create_exam') }}" class="btn btn-primary btn-sm">+ New Exam</a>
+        <h3>Created Exams ({{ exams|length }})</h3>
     </div>
-
     {% if exams %}
     <div class="table-responsive">
-        <table class="data-table">
+        <table class="data-table filterable-table">
             <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Exam Name</th>
-                    <th>Subject</th>
-                    <th>Date</th>
-                    <th>Duration</th>
-                    <th>Total Marks</th>
-                    <th>Assigned</th>
-                    <th>Attempts</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>#</th><th>Exam Name</th><th>Subject</th><th>Date</th><th>Duration</th><th>Total Marks</th><th>Access Mode</th><th>Attempts</th><th>Status</th><th>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for exam in exams %}
-                <tr>
+                <tr data-status="{{ exam.status }}">
                     <td>{{ loop.index }}</td>
                     <td><strong>{{ exam.exam_name }}</strong></td>
                     <td>{{ exam.subject }}</td>
@@ -53,28 +57,22 @@
                     </td>
                     <td>{{ exam.attempt_count }}</td>
                     <td>
-                        {% if exam.status == 'active' %}
-                            <span class="badge badge-green">Active</span>
-                        {% elif exam.status == 'closed' %}
-                            <span class="badge badge-red">Closed</span>
-                        {% else %}
-                            <span class="badge badge-yellow">Scheduled</span>
-                        {% endif %}
+                        <span class="badge {% if exam.status == 'active' %}badge-green{% elif exam.status == 'closed' %}badge-red{% else %}badge-yellow{% endif %}">{{ exam.status|capitalize }}</span>
                     </td>
                     <td>
-                        {% if exam.attempt_count == 0 %}
-                            <div class="inline-actions">
-                                <a href="{{ url_for('university_edit_assessment', target_type='exam', target_id=exam.id) }}"
-                                   class="btn btn-secondary btn-sm">Edit</a>
-                                <form method="POST"
-                                      action="{{ url_for('university_delete_assessment', target_type='exam', target_id=exam.id) }}"
-                                      onsubmit="return confirm('Delete exam &quot;{{ exam.exam_name }}&quot;? This cannot be undone.');">
+                        <div class="inline-actions">
+                            <form method="POST" action="{{ url_for('university_toggle_status', target_type='exam', target_id=exam.id) }}">
+                                <button type="submit" class="btn btn-outline btn-sm">{{ 'Close' if exam.status == 'active' else 'Activate' }}</button>
+                            </form>
+                            {% if exam.attempt_count == 0 %}
+                                <a href="{{ url_for('university_edit_assessment', target_type='exam', target_id=exam.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                <form method="POST" action="{{ url_for('university_delete_assessment', target_type='exam', target_id=exam.id) }}" onsubmit="return confirm('Delete exam &quot;{{ exam.exam_name }}&quot;?');">
                                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                 </form>
-                            </div>
-                        {% else %}
-                            <span class="helper-text">Locked ({{ exam.attempt_count }} attempt{{ 's' if exam.attempt_count != 1 }})</span>
-                        {% endif %}
+                            {% else %}
+                                <span class="helper-text" style="margin:0;">{{ exam.attempt_count }} attempt(s)</span>
+                            {% endif %}
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}
@@ -82,37 +80,25 @@
         </table>
     </div>
     {% else %}
-    <div class="empty-state">
-        <p>No exams created yet. <a href="{{ url_for('university_create_exam') }}">Create your first exam &rarr;</a></p>
-    </div>
+    <div class="empty-state"><p>No exams created yet. <a href="{{ url_for('university_create_exam') }}">Create your first exam &rarr;</a></p></div>
     {% endif %}
 </div>
 
-<!-- Quizzes Table -->
 <div class="card">
     <div class="card-header">
-        <h3>Created Quizzes</h3>
-        <a href="{{ url_for('university_create_quiz') }}" class="btn btn-primary btn-sm">+ New Quiz</a>
+        <h3>Created Quizzes ({{ quizzes|length }})</h3>
     </div>
-
     {% if quizzes %}
     <div class="table-responsive">
-        <table class="data-table">
+        <table class="data-table filterable-table">
             <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Quiz Name</th>
-                    <th>Subject</th>
-                    <th>Marks / Q</th>
-                    <th>Assigned</th>
-                    <th>Attempts</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>#</th><th>Quiz Name</th><th>Subject</th><th>Marks / Q</th><th>Access Mode</th><th>Attempts</th><th>Status</th><th>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for quiz in quizzes %}
-                <tr>
+                <tr data-status="{{ quiz.status }}">
                     <td>{{ loop.index }}</td>
                     <td><strong>{{ quiz.quiz_name }}</strong></td>
                     <td>{{ quiz.subject }}</td>
@@ -128,28 +114,22 @@
                     </td>
                     <td>{{ quiz.attempt_count }}</td>
                     <td>
-                        {% if quiz.status == 'active' %}
-                            <span class="badge badge-green">Active</span>
-                        {% elif quiz.status == 'closed' %}
-                            <span class="badge badge-red">Closed</span>
-                        {% else %}
-                            <span class="badge badge-yellow">Scheduled</span>
-                        {% endif %}
+                        <span class="badge {% if quiz.status == 'active' %}badge-green{% elif quiz.status == 'closed' %}badge-red{% else %}badge-yellow{% endif %}">{{ quiz.status|capitalize }}</span>
                     </td>
                     <td>
-                        {% if quiz.attempt_count == 0 %}
-                            <div class="inline-actions">
-                                <a href="{{ url_for('university_edit_assessment', target_type='quiz', target_id=quiz.id) }}"
-                                   class="btn btn-secondary btn-sm">Edit</a>
-                                <form method="POST"
-                                      action="{{ url_for('university_delete_assessment', target_type='quiz', target_id=quiz.id) }}"
-                                      onsubmit="return confirm('Delete quiz &quot;{{ quiz.quiz_name }}&quot;?');">
+                        <div class="inline-actions">
+                            <form method="POST" action="{{ url_for('university_toggle_status', target_type='quiz', target_id=quiz.id) }}">
+                                <button type="submit" class="btn btn-outline btn-sm">{{ 'Close' if quiz.status == 'active' else 'Activate' }}</button>
+                            </form>
+                            {% if quiz.attempt_count == 0 %}
+                                <a href="{{ url_for('university_edit_assessment', target_type='quiz', target_id=quiz.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                <form method="POST" action="{{ url_for('university_delete_assessment', target_type='quiz', target_id=quiz.id) }}" onsubmit="return confirm('Delete quiz &quot;{{ quiz.quiz_name }}&quot;?');">
                                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                 </form>
-                            </div>
-                        {% else %}
-                            <span class="helper-text">Locked ({{ quiz.attempt_count }} attempt{{ 's' if quiz.attempt_count != 1 }})</span>
-                        {% endif %}
+                            {% else %}
+                                <span class="helper-text" style="margin:0;">{{ quiz.attempt_count }} attempt(s)</span>
+                            {% endif %}
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}
@@ -157,74 +137,76 @@
         </table>
     </div>
     {% else %}
-    <div class="empty-state">
-        <p>No quizzes created yet. <a href="{{ url_for('university_create_quiz') }}">Create your first quiz &rarr;</a></p>
-    </div>
+    <div class="empty-state"><p>No quizzes created yet. <a href="{{ url_for('university_create_quiz') }}">Create your first quiz &rarr;</a></p></div>
     {% endif %}
 </div>
 
-<!-- Student Results Table -->
 <div class="card">
     <div class="card-header">
-        <h3>Student Results</h3>
+        <h3>Student Results ({{ results|length }})</h3>
+        <a href="{{ url_for('university_results_export') }}" class="btn btn-secondary btn-sm">Export CSV</a>
     </div>
-
     {% if results %}
     <div class="table-responsive">
-        <table class="data-table">
+        <table class="data-table filterable-table">
             <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Student Name</th>
-                    <th>Roll Number</th>
-                    <th>Exam / Quiz</th>
-                    <th>Type</th>
-                    <th>Marks</th>
-                    <th>Percentage</th>
-                    <th>Status</th>
-                    <th>Completed At</th>
-                    <th>Details</th>
+                    <th>#</th><th>Student Name</th><th>Roll Number</th><th>Exam / Quiz</th><th>Type</th><th>Marks</th><th>Percentage</th><th>Status</th><th>Completed At</th><th>Details</th>
                 </tr>
             </thead>
             <tbody>
                 {% for r in results %}
-                <tr>
+                <tr data-status="all">
                     <td>{{ loop.index }}</td>
                     <td><strong>{{ r.student_name }}</strong></td>
                     <td>{{ r.roll_number }}</td>
                     <td>{{ r.title }}</td>
-                    <td>
-                        <span class="badge {% if r.target_type == 'exam' %}badge-blue{% else %}badge-green{% endif %}">
-                            {{ r.target_type | capitalize }}
-                        </span>
-                    </td>
+                    <td><span class="badge {% if r.target_type == 'exam' %}badge-blue{% else %}badge-green{% endif %}">{{ r.target_type|capitalize }}</span></td>
                     <td>{{ r.marks_obtained }} / {{ r.total_marks }}</td>
                     <td>
-                        {% set pct = ((r.marks_obtained / r.total_marks) * 100) | round(1) if r.total_marks > 0 else 0 %}
-                        <span class="{% if pct >= 60 %}score-good{% elif pct >= 35 %}score-mid{% else %}score-low{% endif %}">
-                            {{ pct }}%
-                        </span>
+                        {% set pct = ((r.marks_obtained / r.total_marks) * 100)|round(1) if r.total_marks > 0 else 0 %}
+                        <span class="{% if pct >= 60 %}score-good{% elif pct >= 35 %}score-mid{% else %}score-low{% endif %}">{{ pct }}%</span>
                     </td>
-                    <td>
-                        {% if r.completion_status == 'completed' %}
-                            <span class="badge badge-green">Completed</span>
-                        {% else %}
-                            <span class="badge badge-yellow">{{ r.completion_status | capitalize }}</span>
-                        {% endif %}
-                    </td>
+                    <td><span class="badge badge-green">{{ r.completion_status }}</span></td>
                     <td>{{ r.completed_at[:16] if r.completed_at else '&mdash;' }}</td>
-                    <td>
-                        <a href="{{ url_for('view_result', result_id=r.id) }}" class="btn btn-secondary btn-sm">View</a>
-                    </td>
+                    <td><a href="{{ url_for('view_result', result_id=r.id) }}" class="btn btn-secondary btn-sm">View</a></td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
     {% else %}
-    <div class="empty-state">
-        <p>No student results yet. Results will appear here after students complete exams or quizzes.</p>
-    </div>
+    <div class="empty-state"><p>No student results yet.</p></div>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const searchInput = document.getElementById("manageSearchInput");
+    const pills = document.querySelectorAll("[data-status-filter]");
+    let activeStatus = "all";
+
+    function applyFilter() {
+        const q = (searchInput.value || "").toLowerCase().trim();
+        document.querySelectorAll(".filterable-table tbody tr").forEach(function(tr) {
+            const st = tr.getAttribute("data-status") || "all";
+            const matchStatus = activeStatus === "all" || st === "all" || st === activeStatus;
+            const matchText = !q || tr.textContent.toLowerCase().includes(q);
+            tr.style.display = (matchStatus && matchText) ? "" : "none";
+        });
+    }
+
+    if (searchInput) searchInput.addEventListener("input", applyFilter);
+    pills.forEach(function(p) {
+        p.addEventListener("click", function() {
+            pills.forEach(function(x) { x.classList.remove("is-active"); });
+            p.classList.add("is-active");
+            activeStatus = p.getAttribute("data-status-filter");
+            applyFilter();
+        });
+    });
+})();
+</script>
 {% endblock %}

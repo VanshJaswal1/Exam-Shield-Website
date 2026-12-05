@@ -1,12 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Edit {{ target_type|capitalize }} - ExamShield India{% endblock %}
-{% block container_class %}narrow-container{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h2>Edit {{ target_type|capitalize }}</h2>
-    <p class="helper-text" style="margin-bottom:18px;">You can edit assessment details and assigned students before any student attempts it.</p>
+<div class="page-header">
+    <div class="page-header-text">
+        <h2>Edit {{ target_type|capitalize }}</h2>
+        <p>Update assessment details, access mode, assigned cohort, and authorized photos before attempts begin.</p>
+    </div>
+    <a href="{{ url_for('university_manage') }}" class="btn btn-secondary btn-sm">Back to Manage</a>
+</div>
 
+<div class="card">
     <form method="POST" enctype="multipart/form-data">
         {% if target_type == 'exam' %}
             <div class="form-group">
@@ -83,6 +87,13 @@
         <div id="studentAssignmentList" class="{% if current_mode != 'assigned' %}hidden{% endif %}">
             <div class="form-group">
                 <label>Assigned Students</label>
+                <div class="toolbar" style="margin-bottom:8px;">
+                    <input type="text" class="form-control" placeholder="Search students to assign..." style="max-width:300px;" oninput="filterStudentCheckboxes(this.value)">
+                    <div class="toolbar-group">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="setAllStudentCheckboxes(true)">Select Visible</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="setAllStudentCheckboxes(false)">Clear</button>
+                    </div>
+                </div>
                 <div class="checkbox-list">
                     {% for st in students %}
                         <label>

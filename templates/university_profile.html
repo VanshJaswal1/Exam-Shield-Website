@@ -1,58 +1,136 @@
 {% extends "base.html" %}
-{% block title %}University Profile - ExamShield India{% endblock %}
+{% block title %}University Command Center - ExamShield India{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div class="page-header-text">
-        <h2>University / Teacher Profile</h2>
-        <p>{{ teacher['university_name'] }} &mdash; {{ teacher['department'] }}</p>
+        <h2>University Command Center</h2>
+        <p>{{ teacher['university_name'] }} &mdash; {{ teacher['department'] }} ({{ teacher['university_state'] }})</p>
+    </div>
+    <div class="inline-actions">
+        <a href="{{ url_for('university_students') }}" class="btn btn-outline">+ Bulk Import Students</a>
+        <a href="{{ url_for('university_create_exam') }}" class="btn btn-primary">+ Create Exam</a>
     </div>
 </div>
 
-<div class="card">
-    <div class="profile-details-grid">
-        <p><strong>University Name:</strong><br>{{ teacher['university_name'] }}</p>
-        <p><strong>State:</strong><br>{{ teacher['university_state'] }}</p>
-        <p><strong>Department:</strong><br>{{ teacher['department'] }}</p>
-        <p><strong>Teacher / Administrator:</strong><br>{{ teacher['full_name'] }}</p>
-        <p><strong>Designation:</strong><br>{{ teacher['designation'] }}</p>
-        <p><strong>Email:</strong><br>{{ teacher['email'] }}</p>
+<div class="grid-6" style="margin-bottom:22px;">
+    <div class="stat-card">
+        <div class="stat-num">{{ stats.students }}</div>
+        <div class="stat-label">Registered Students</div>
+        <a href="{{ url_for('university_students') }}" class="helper-text" style="display:inline-block; margin-top:6px;">View Directory &rarr;</a>
     </div>
-</div>
-
-<div class="grid-4">
     <div class="stat-card">
         <div class="stat-num">{{ stats.photos }}</div>
-        <div class="stat-label">Authorized Photos</div>
-        <a href="{{ url_for('university_photos') }}" class="btn btn-outline btn-sm" style="margin-top:10px;">Manage</a>
+        <div class="stat-label">Face Samples</div>
+        <a href="{{ url_for('university_photos') }}" class="helper-text" style="display:inline-block; margin-top:6px;">Manage Photos &rarr;</a>
     </div>
     <div class="stat-card">
-        <div class="stat-num">{{ stats.exams }}</div>
-        <div class="stat-label">Exams Created</div>
-        <a href="{{ url_for('university_create_exam') }}" class="btn btn-primary btn-sm" style="margin-top:10px;">Create New</a>
+        <div class="stat-num">{{ stats.exams + stats.quizzes }}</div>
+        <div class="stat-label">Exams &amp; Quizzes</div>
+        <a href="{{ url_for('university_manage') }}" class="helper-text" style="display:inline-block; margin-top:6px;">{{ stats.exams }} exams, {{ stats.quizzes }} quizzes</a>
     </div>
     <div class="stat-card">
-        <div class="stat-num">{{ stats.quizzes }}</div>
-        <div class="stat-label">Quizzes Created</div>
-        <a href="{{ url_for('university_create_quiz') }}" class="btn btn-primary btn-sm" style="margin-top:10px;">Create New</a>
+        <div class="stat-num">{{ stats.submissions }}</div>
+        <div class="stat-label">Submissions</div>
+        <a href="{{ url_for('university_results') }}" class="helper-text" style="display:inline-block; margin-top:6px;">Attendance &amp; Marks &rarr;</a>
     </div>
     <div class="stat-card">
-        <div class="stat-num" style="color:{% if stats.alerts > 0 %}var(--danger){% else %}var(--success){% endif %};">{{ stats.alerts }}</div>
-        <div class="stat-label">Pending Alerts</div>
-        <a href="{{ url_for('university_alerts') }}" class="btn btn-outline btn-sm" style="margin-top:10px;">View Alerts</a>
+        <div class="stat-num" style="color:var(--primary);">{{ stats.avg_percentage }}%</div>
+        <div class="stat-label">Average Score</div>
+        <a href="{{ url_for('university_results_export') }}" class="helper-text" style="display:inline-block; margin-top:6px;">Export CSV &rarr;</a>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num" style="color:{% if stats.alerts > 0 or stats.permissions > 0 %}var(--danger){% else %}var(--success){% endif %};">{{ stats.alerts + stats.permissions }}</div>
+        <div class="stat-label">Action Needed</div>
+        <a href="{{ url_for('university_alerts') }}" class="helper-text" style="display:inline-block; margin-top:6px;">{{ stats.alerts }} alerts, {{ stats.permissions }} perms</a>
     </div>
 </div>
 
-<div class="card" style="margin-top:20px;">
-    <h3>Quick Actions</h3>
-    <div style="display:flex; flex-wrap:wrap; gap:10px;">
-        <a href="{{ url_for('university_photos') }}" class="btn btn-outline">Upload Authorized Photos</a>
-        <a href="{{ url_for('university_create_exam') }}" class="btn btn-primary">Create Exam</a>
-        <a href="{{ url_for('university_create_quiz') }}" class="btn btn-primary">Create Quiz</a>
-        <a href="{{ url_for('university_manage') }}" class="btn btn-secondary">Manage Exams &amp; Quizzes</a>
-        <a href="{{ url_for('university_results') }}" class="btn btn-outline">Check Student Results</a>
-        <a href="{{ url_for('university_alerts') }}" class="btn btn-warning">View Alerts {% if stats.alerts > 0 %}<span class="badge badge-red">{{ stats.alerts }}</span>{% endif %}</a>
-        <a href="{{ url_for('university_permissions') }}" class="btn btn-secondary">Permission Requests {% if stats.permissions > 0 %}<span class="badge badge-yellow">{{ stats.permissions }}</span>{% endif %}</a>
+<div class="split-2-1">
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h3>Assessment Performance Overview</h3>
+                <a href="{{ url_for('university_results') }}" class="btn btn-outline btn-sm">Full Report</a>
+            </div>
+            {% if assessment_perf %}
+                {% for ap in assessment_perf %}
+                <div class="bar-row">
+                    <div class="bar-meta">
+                        <strong>{{ ap['title'] }}</strong>
+                        <span class="helper-text" style="margin:0;">{{ ap['avg_pct'] }}% avg &middot; {{ ap['attempts'] }} submission(s)</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ [ap['avg_pct'], 100]|min }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state"><p>No student submissions yet. Performance charts will populate automatically once exams or quizzes are submitted.</p></div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Recent Student Submissions</h3>
+                <a href="{{ url_for('university_results_export') }}" class="btn btn-secondary btn-sm">Export CSV</a>
+            </div>
+            {% if recent_results %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Student</th><th>Roll No</th><th>Assessment</th><th>Score</th><th>%</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for r in recent_results %}
+                            <tr>
+                                <td><strong>{{ r['student_name'] }}</strong></td>
+                                <td>{{ r['roll_number'] }}</td>
+                                <td>{{ r['title'] }}</td>
+                                <td>{{ r['marks_obtained'] }}/{{ r['total_marks'] }}</td>
+                                <td><span class="{% if r['percentage'] >= 60 %}score-good{% elif r['percentage'] >= 35 %}score-mid{% else %}score-low{% endif %}">{{ r['percentage'] }}%</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state"><p>No submissions recorded yet.</p></div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div>
+        <div class="card">
+            <h3>Institution Profile</h3>
+            <div style="display:grid; gap:8px; font-size:0.9rem;">
+                <div><strong>University:</strong> {{ teacher['university_name'] }}</div>
+                <div><strong>State:</strong> {{ teacher['university_state'] }}</div>
+                <div><strong>Department:</strong> {{ teacher['department'] }}</div>
+                <div><strong>Administrator:</strong> {{ teacher['full_name'] }} ({{ teacher['designation'] }})</div>
+                <div><strong>Email:</strong> {{ teacher['email'] }}</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Live Alerts Feed</h3>
+                <a href="{{ url_for('university_alerts') }}" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            {% if recent_alerts %}
+                {% for n in recent_alerts %}
+                <div class="notif-card {% if n['status'] == 'New' %}notif-red{% else %}notif-yellow{% endif %}" style="padding:12px 14px;">
+                    <div class="notif-header" style="margin-bottom:4px;">
+                        <strong style="font-size:0.88rem;">{{ n['student_name'] }}</strong>
+                        <span class="badge {% if n['status'] == 'New' %}badge-red{% else %}badge-green{% endif %}">{{ n['status'] }}</span>
+                    </div>
+                    <div class="helper-text" style="margin:0;">{{ n['target_name'] }} &middot; {{ n['reason'] }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state" style="padding:20px;"><p>No alerts right now.</p></div>
+            {% endif %}
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -8,14 +8,16 @@
 
 ## Project Structure
 
-- `app.py` – Main Flask web application, routes, session checks, and exam logic
-- `database.py` – SQLite schema creation, Indian states list, and parameterized DB helpers
-- `face_recognition.py` – OpenCV Haar Cascade face detection, camera quality checks, and LBPH training/verification
-- `notifications.py` – Wrong-face alert notifications and teacher camera-permission workflow
-- `templates/` – Jinja2 HTML pages for home, registration, login, dashboards, verification, exam, and results
-- `static/css/style.css` – Clean light-themed responsive CSS
-- `static/js/main.js` – Frontend question-builder helper
-- `face_data/` – Private storage for face samples, LBPH model (`lbph_model.yml`), profile photos, and demo ID documents
+- `app.ipynb` – Main Flask web application notebook, routes, session checks, and exam logic (loads modules via `%run`)
+- `database.ipynb` – SQLite schema creation, Indian states list, and parameterized DB helpers
+- `face_recognition.ipynb` – OpenCV Haar Cascade face detection, camera quality checks, and LBPH training/verification
+- `notifications.ipynb` – Wrong-face alert notifications and teacher camera-permission workflow
+- `check_db.ipynb` – Quick SQLite inspection notebook
+- `test_routes.ipynb`, `test_targeted.ipynb`, `test_comprehensive.ipynb` – Automated notebook test suites
+- `templates/` – Jinja2 HTML pages with full-width sidebar dashboards, analytics, student directory, verification, exam, and results
+- `static/css/style.css` – Responsive enterprise academic stylesheet
+- `static/js/main.js` – Frontend question-builder, sidebar toggle, and student search helpers
+- `face_data/` – Private storage for face samples, LBPH model (`lbph_model.yml`), profile photos, study files, and demo ID documents
 - `requirements.txt` – Python dependencies
 
 ---
@@ -50,9 +52,9 @@
 
 ## 3. How to Run the Flask Application
 
-1. Start the server:
+1. Open `app.ipynb` in VS Code or Jupyter Notebook and run all cells, or start it from PowerShell using IPython:
    ```powershell
-   python app.py
+   ipython -c "%run app.ipynb"
    ```
 2. Open your web browser (Chrome or Edge recommended for webcam access) and go to:
    ```

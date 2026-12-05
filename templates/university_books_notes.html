@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Books &amp; Notes Repository - ExamShield India{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-text">
+        <h2>Books &amp; Notes Repository</h2>
+        <p>Publish official lecture notes, reference textbooks, and past exam papers for your students.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Publish Study Material</h3>
+    <form method="POST" action="{{ url_for('university_books_notes') }}" enctype="multipart/form-data">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Title *</label>
+                <input type="text" name="title" class="form-control" placeholder="e.g., Operating Systems Unit 1-4 Notes" required>
+            </div>
+            <div class="form-group">
+                <label>Subject *</label>
+                <input type="text" name="subject" class="form-control" placeholder="e.g., Operating Systems" required>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select name="listing_type" class="form-control">
+                    <option value="Notes">Lecture Notes</option>
+                    <option value="Textbook">Textbook</option>
+                    <option value="Past Paper">Past Question Paper</option>
+                    <option value="Lab Manual">Lab Manual</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Description</label>
+                <input type="text" name="description" class="form-control" placeholder="Brief syllabus summary or edition details">
+            </div>
+            <div class="form-group">
+                <label>Attach File (PDF, Image, DOC, PPT, TXT)</label>
+                <input type="file" name="material_file" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,.ppt,.pptx">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Publish Material</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Published Materials ({{ books_notes|length }})</h3>
+    {% if books_notes %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Subject</th>
+                    <th>Category</th>
+                    <th>Uploaded By</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in books_notes %}
+                <tr>
+                    <td>
+                        <strong>{{ item['title'] }}</strong>
+                        {% if item['description'] %}<br><small class="helper-text">{{ item['description'] }}</small>{% endif %}
+                    </td>
+                    <td>{{ item['subject'] }}</td>
+                    <td><span class="badge badge-blue">{{ item['listing_type'] }}</span></td>
+                    <td>{{ item['uploader_name'] or item['uploader_role'] or 'University' }}</td>
+                    <td>{{ item['created_at'][:10] }}</td>
+                    <td>
+                        <div class="inline-actions">
+                            {% if item['file_path'] %}
+                                <a href="{{ url_for('download_book_file', book_id=item['id']) }}" class="btn btn-outline btn-sm">Download</a>
+                            {% endif %}
+                            <form method="POST" action="{{ url_for('university_delete_book', book_id=item['id']) }}" onsubmit="return confirm('Remove this resource?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state"><p>No books or notes available yet.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

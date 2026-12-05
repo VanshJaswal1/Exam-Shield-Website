@@ -1,17 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Result - ExamShield India{% endblock %}
-{% block container_class %}narrow-container{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-        <div>
-            <h2 style="margin-bottom:4px;">Assessment Result</h2>
-            <p class="helper-text" style="margin:0;">{{ result['title'] }} ({{ result['subject'] }})</p>
-        </div>
-        <span class="badge badge-green">{{ result['completion_status'] }}</span>
+<div class="page-header">
+    <div class="page-header-text">
+        <h2>Assessment Result</h2>
+        <p>{{ result['title'] }} ({{ result['subject'] }})</p>
     </div>
+    <div class="inline-actions">
+        <span class="badge badge-green" style="font-size:0.86rem; padding:6px 12px;">{{ result['completion_status'] }}</span>
+        <a href="{{ dashboard_url }}" class="btn btn-primary btn-sm">Return to Dashboard</a>
+    </div>
+</div>
 
+<div class="card">
     <div style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; margin-bottom:18px;">
         <p style="margin:0 0 4px;"><strong>Student Name:</strong> {{ result['student_name'] }} ({{ result['identity_number'] }})</p>
         <p style="margin:0;" class="helper-text">Completed at {{ result['completed_at'] }}</p>
@@ -34,10 +36,6 @@
             </div>
             <div class="stat-label">Correct / Wrong</div>
         </div>
-    </div>
-
-    <div style="margin-top:22px;">
-        <a href="{{ dashboard_url }}" class="btn btn-primary">Return to Dashboard</a>
     </div>
 </div>
 {% endblock %}

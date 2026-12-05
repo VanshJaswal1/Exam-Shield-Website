@@ -1,38 +1,55 @@
 {% extends "base.html" %}
 {% block title %}Exam Entry - ExamShield India{% endblock %}
-{% block container_class %}auth-container{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h2>Exam / Quiz Entry</h2>
-    <p class="helper-text" style="margin-bottom:20px;">Enter the assessment name and password provided by your teacher to proceed to biometric verification.</p>
+<div class="page-header">
+    <div class="page-header-text">
+        <h2>Exam / Quiz Entry Portal</h2>
+        <p>Enter the assessment name and password provided by your faculty to start biometric verification.</p>
+    </div>
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+</div>
 
-    <form method="POST" action="{{ url_for('exam_entry') }}">
-        <div class="form-group">
-            <label for="target_type">Assessment Type</label>
-            <select id="target_type" name="target_type" class="form-control">
-                <option value="exam" {% if prefill_type == 'exam' %}selected{% endif %}>Exam</option>
-                <option value="quiz" {% if prefill_type == 'quiz' %}selected{% endif %}>Quiz</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="target_name">Exam or Quiz Name</label>
-            <input type="text" id="target_name" name="target_name" class="form-control" value="{{ prefill_name }}" required>
-        </div>
-
-        <div class="form-group">
-            <label for="target_password">Exam or Quiz Password</label>
-            <div class="input-password-wrap">
-                <input type="password" id="target_password" name="target_password" class="form-control" required>
-                <button type="button" class="password-toggle-btn" data-toggle-password="target_password">Show</button>
+<div class="split-2-1">
+    <div class="card">
+        <h3>Verify Assessment Credentials</h3>
+        <form method="POST" action="{{ url_for('exam_entry') }}">
+            <div class="form-group">
+                <label for="target_type">Assessment Type</label>
+                <select id="target_type" name="target_type" class="form-control">
+                    <option value="exam" {% if prefill_type == 'exam' %}selected{% endif %}>Exam</option>
+                    <option value="quiz" {% if prefill_type == 'quiz' %}selected{% endif %}>Quiz</option>
+                </select>
             </div>
-        </div>
 
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:18px;">
-            <button type="submit" class="btn btn-primary" style="flex:1;">Verify Entry &amp; Proceed</button>
-            <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">Back</a>
+            <div class="form-group">
+                <label for="target_name">Exam or Quiz Name</label>
+                <input type="text" id="target_name" name="target_name" class="form-control" value="{{ prefill_name }}" placeholder="Exact exam or quiz title" required>
+            </div>
+
+            <div class="form-group">
+                <label for="target_password">Exam or Quiz Password</label>
+                <div class="input-password-wrap">
+                    <input type="password" id="target_password" name="target_password" class="form-control" required>
+                    <button type="button" class="password-toggle-btn" data-toggle-password="target_password">Show</button>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:18px;">
+                <button type="submit" class="btn btn-primary btn-lg">Verify Entry &amp; Proceed</button>
+                <a href="{{ url_for('student_exams') }}" class="btn btn-outline">Browse My Exams</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Pre-Exam Biometric Checklist</h3>
+        <div style="display:grid; gap:10px; font-size:0.9rem; color:var(--text-muted);">
+            <div><strong>1. Working Webcam:</strong> Allow camera permissions in Chrome or Edge before entering.</div>
+            <div><strong>2. Even Lighting:</strong> Face a light source with no strong backlight behind you.</div>
+            <div><strong>3. Single Candidate:</strong> Ensure only your face is visible inside the camera frame.</div>
+            <div><strong>4. Camera Issue?</strong> You can request temporary teacher permission on the verification screen if hardware fails.</div>
         </div>
-    </form>
+    </div>
 </div>
 {% endblock %}

@@ -1,6 +1,5 @@
 /* ExamShield India - Shared Frontend JavaScript Helpers */
 
-// Dynamically adds a new multiple-choice question block to a container
 function addQuestionBlock(containerId, includeMarks) {
     const container = document.getElementById(containerId);
     if (!container) return;
@@ -42,22 +41,31 @@ function addQuestionBlock(containerId, includeMarks) {
     container.appendChild(div);
 }
 
-// Toggle student assignment list visibility based on mode selection
 function toggleAssignmentMode() {
     const mode = document.querySelector('input[name="assignment_mode"]:checked');
     const list = document.getElementById("studentAssignmentList");
     const photoHint = document.getElementById("photosOnlyHint");
     if (!mode) return;
     const isAssigned = mode.value === "assigned" || mode.value === "specific";
-    if (list) {
-        list.classList.toggle("hidden", !isAssigned);
-    }
-    if (photoHint) {
-        photoHint.classList.toggle("hidden", mode.value !== "photos_only");
-    }
+    if (list) list.classList.toggle("hidden", !isAssigned);
+    if (photoHint) photoHint.classList.toggle("hidden", mode.value !== "photos_only");
 }
 
-// Mobile navbar toggle and gentle password visibility toggles
+function filterStudentCheckboxes(query) {
+    const q = (query || "").toLowerCase().trim();
+    document.querySelectorAll("#studentAssignmentList .checkbox-list label").forEach(function(lbl) {
+        lbl.style.display = lbl.textContent.toLowerCase().includes(q) ? "flex" : "none";
+    });
+}
+
+function setAllStudentCheckboxes(checked) {
+    document.querySelectorAll('#studentAssignmentList input[name="assigned_students"]').forEach(function(cb) {
+        if (cb.closest("label").style.display !== "none") {
+            cb.checked = checked;
+        }
+    });
+}
+
 document.addEventListener("DOMContentLoaded", function() {
     const navBtn = document.getElementById("navToggleBtn");
     const navLinks = document.getElementById("navbarLinks");
@@ -68,10 +76,25 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
+    const sidebarToggle = document.getElementById("sidebarToggleBtn");
+    const sidebar = document.getElementById("appSidebar");
+    const backdrop = document.getElementById("sidebarBackdrop");
+    if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener("click", function() {
+            sidebar.classList.toggle("is-open");
+            if (backdrop) backdrop.classList.toggle("is-open");
+        });
+    }
+    if (backdrop && sidebar) {
+        backdrop.addEventListener("click", function() {
+            sidebar.classList.remove("is-open");
+            backdrop.classList.remove("is-open");
+        });
+    }
+
     document.querySelectorAll("[data-toggle-password]").forEach(function(btn) {
         btn.addEventListener("click", function() {
-            const targetId = btn.getAttribute("data-toggle-password");
-            const input = document.getElementById(targetId);
+            const input = document.getElementById(btn.getAttribute("data-toggle-password"));
             if (!input) return;
             const show = input.type === "password";
             input.type = show ? "text" : "password";

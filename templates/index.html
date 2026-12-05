@@ -1,24 +1,50 @@
 {% extends "base.html" %}
-{% block title %}ExamShield India - Home{% endblock %}
+{% set minimal_layout = true %}
+{% block title %}ExamShield India - Scalable Biometric Examination Platform{% endblock %}
 
 {% block content %}
 <div class="hero-box">
-    <span class="hero-eyebrow">Academic Biometric Verification</span>
+    <span class="hero-eyebrow">Enterprise Academic Biometric Proctoring</span>
     <h1>ExamShield India</h1>
-    <p>A calm, reliable biometric examination portal for Indian colleges and universities.</p>
+    <p>A scalable biometric examination and assessment platform for Indian colleges and universities &mdash; featuring bulk student onboarding, OpenCV LBPH identity verification, real-time alert monitoring, and instant analytics.</p>
+    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <a href="{{ url_for('university_register') }}" class="btn btn-primary btn-lg">Register Institution</a>
+        <a href="{{ url_for('student_register') }}" class="btn btn-outline btn-lg">Register as Student</a>
+    </div>
+
+    {% if platform_stats is defined %}
+    <div class="hero-metrics">
+        <div class="hero-metric">
+            <strong>{{ platform_stats.universities }}</strong>
+            <span>Universities</span>
+        </div>
+        <div class="hero-metric">
+            <strong>{{ platform_stats.students }}</strong>
+            <span>Registered Students</span>
+        </div>
+        <div class="hero-metric">
+            <strong>{{ platform_stats.assessments }}</strong>
+            <span>Exams &amp; Quizzes</span>
+        </div>
+        <div class="hero-metric">
+            <strong>{{ platform_stats.attempts }}</strong>
+            <span>Verified Submissions</span>
+        </div>
+    </div>
+    {% endif %}
 </div>
 
-<div class="grid-2">
+<div class="grid-2" style="margin-bottom:26px;">
     <div class="card role-card">
         <div>
             <div class="role-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
                     <path d="M6 12v5c3 3 9 3 12 0v-5"/>
                 </svg>
             </div>
             <h2>Student Portal</h2>
-            <p>Register with your college details, capture a live photograph, take assigned exams or quizzes after biometric verification, and review your results.</p>
+            <p>Enroll with live webcam biometric registration, access assigned university exams and quizzes, build practice quizzes, download study notes, and track score analytics.</p>
         </div>
         <div class="role-actions">
             <a href="{{ url_for('student_register') }}" class="btn btn-primary">Register as Student</a>
@@ -29,19 +55,45 @@
     <div class="card role-card">
         <div>
             <div class="role-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 21h18"/>
                     <path d="M5 21V7l7-4 7 4v14"/>
                     <path d="M9 21v-4h6v4"/>
                     <path d="M9 10h.01M15 10h.01M9 14h.01M15 14h.01"/>
                 </svg>
             </div>
-            <h2>University Portal</h2>
-            <p>Set up your college department, upload student reference photographs, create password-protected exams and quizzes, and monitor verification alerts.</p>
+            <h2>University &amp; Faculty Portal</h2>
+            <p>Import hundreds of students via CSV, upload authorized exam photos, publish timed exams and quizzes, monitor wrong-face alerts in real time, and export mark sheets.</p>
         </div>
         <div class="role-actions">
             <a href="{{ url_for('university_register') }}" class="btn btn-primary">Register University</a>
             <a href="{{ url_for('university_login') }}" class="btn btn-outline">University Login</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom:16px;">How Large-Scale Biometric Examinations Work</h3>
+    <div class="grid-4">
+        <div class="step-card">
+            <div class="step-num">1</div>
+            <h4>Enroll &amp; Import</h4>
+            <p class="helper-text" style="margin:0;">Students register with live webcam capture or faculty bulk-import student rosters via CSV.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">2</div>
+            <h4>Create Assessments</h4>
+            <p class="helper-text" style="margin:0;">Configure password-gated exams with Open-to-All, Assigned Cohort, or Photo-Pool modes.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">3</div>
+            <h4>Live Face Check</h4>
+            <p class="helper-text" style="margin:0;">OpenCV Haar Cascade + LBPH verifies lighting, clarity, and identity before unlocking questions.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">4</div>
+            <h4>Monitor &amp; Export</h4>
+            <p class="helper-text" style="margin:0;">Wrong-face alerts and camera permission requests stream live to faculty with CSV mark exports.</p>
         </div>
     </div>
 </div>

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Students Directory &amp; Bulk Import - ExamShield India{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-text">
+        <h2>Students Directory</h2>
+        <p>Manage enrolled students, bulk import cohorts via CSV, and export rosters ({{ total_students }} total).</p>
+    </div>
+    <div class="inline-actions">
+        <a href="{{ url_for('university_students_csv_template') }}" class="btn btn-outline btn-sm">Sample CSV</a>
+        <a href="{{ url_for('university_students_csv_export') }}" class="btn btn-secondary btn-sm">Export All CSV</a>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:20px;">
+    <div class="card" style="margin-bottom:0;">
+        <h3>Bulk Import Students (CSV)</h3>
+        <p class="helper-text" style="margin-top:0; margin-bottom:12px;">
+            Upload a UTF-8 CSV with columns: <code>full_name,email,phone,roll_number,course,branch,semester,password</code>.
+        </p>
+        <form method="POST" action="{{ url_for('university_students') }}" enctype="multipart/form-data">
+            <input type="hidden" name="action" value="bulk_csv">
+            <div class="form-group">
+                <input type="file" name="students_csv" class="form-control" accept=".csv" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Import CSV Cohort</button>
+        </form>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+        <h3>Add Single Student</h3>
+        <details>
+            <summary>Expand form to register a student with optional face photos</summary>
+            <form method="POST" action="{{ url_for('university_students') }}" enctype="multipart/form-data" style="margin-top:12px;">
+                <input type="hidden" name="action" value="add_single">
+                <div class="form-row">
+                    <div class="form-group"><label>Full Name *</label><input type="text" name="full_name" class="form-control" required></div>
+                    <div class="form-group"><label>Roll Number *</label><input type="text" name="roll_number" class="form-control" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Email *</label><input type="email" name="email" class="form-control" required></div>
+                    <div class="form-group"><label>Phone (+91) *</label><input type="text" name="phone" class="form-control" value="+91" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Course</label><input type="text" name="course" class="form-control" value="B.Tech"></div>
+                    <div class="form-group"><label>Branch</label><input type="text" name="branch" class="form-control" value="{{ teacher['department'] }}"></div>
+                    <div class="form-group"><label>Semester</label><input type="text" name="semester" class="form-control" value="1"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Initial Password</label><input type="text" name="password" class="form-control" value="Student@123"></div>
+                    <div class="form-group"><label>Face Photos (Optional)</label><input type="file" name="student_photos" class="form-control" accept=".jpg,.jpeg,.png" multiple></div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Add Student</button>
+            </form>
+        </details>
+    </div>
+</div>
+
+<div class="card">
+    <form method="GET" action="{{ url_for('university_students') }}" class="toolbar">
+        <div class="toolbar-group" style="flex:1; min-width:240px;">
+            <input type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="Search name, roll number, ID, or email..." style="max-width:340px;">
+            <select name="branch" class="form-control" style="max-width:220px;" onchange="this.form.submit()">
+                <option value="">All Branches</option>
+                {% for br in branches %}
+                    <option value="{{ br }}" {% if branch_filter == br %}selected{% endif %}>{{ br }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+            {% if search_q or branch_filter %}
+                <a href="{{ url_for('university_students') }}" class="btn btn-secondary btn-sm">Reset</a>
+            {% endif %}
+        </div>
+        <span class="helper-text" style="margin:0;">Showing {{ students|length }} of {{ total_filtered }} matching student(s)</span>
+    </form>
+
+    {% if students %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Identity ID</th>
+                    <th>Roll No</th>
+                    <th>Course / Branch</th>
+                    <th>Semester</th>
+                    <th>Phone</th>
+                    <th>Face Samples</th>
+                    <th>Completed</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            {% if s['profile_photo_path'] %}
+                                <img src="{{ url_for('student_profile_photo', student_id=s['id']) }}" alt="" class="avatar-sm">
+                            {% else %}
+                                <div class="avatar-fallback">{{ s['full_name'][0]|upper }}</div>
+                            {% endif %}
+                            <div>
+                                <strong>{{ s['full_name'] }}</strong><br>
+                                <small class="helper-text">{{ s['email'] }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-blue">{{ s['identity_number'] }}</span></td>
+                    <td>{{ s['roll_number'] }}</td>
+                    <td>{{ s['course'] }} &middot; {{ s['branch'] }}</td>
+                    <td>{{ s['semester'] }}</td>
+                    <td>{{ s['phone'] }}</td>
+                    <td>
+                        {% if s['face_count'] > 0 %}
+                            <span class="badge badge-green">{{ s['face_count'] }} photo(s)</span>
+                        {% else %}
+                            <span class="badge badge-yellow">None</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ s['completed_count'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        <span class="helper-text" style="margin:0;">Page {{ page }} of {{ total_pages }}</span>
+        <div class="inline-actions">
+            {% if page > 1 %}
+                <a href="{{ url_for('university_students', page=page-1, q=search_q, branch=branch_filter) }}" class="btn btn-secondary btn-sm">&larr; Previous</a>
+            {% endif %}
+            {% if page < total_pages %}
+                <a href="{{ url_for('university_students', page=page+1, q=search_q, branch=branch_filter) }}" class="btn btn-secondary btn-sm">Next &rarr;</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <p>No students found matching your criteria. Import a CSV or share registration with your students.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

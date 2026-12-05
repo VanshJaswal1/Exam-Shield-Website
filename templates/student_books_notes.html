@@ -1,23 +1,94 @@
 {% extends "base.html" %}
-{% block title %}Books & Notes - ExamShield India{% endblock %}
+{% block title %}Books &amp; Notes - ExamShield India{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div class="page-header-text">
-        <h2>Books &amp; Notes</h2>
-        <p>Study materials and notes repository.</p>
+        <h2>Books &amp; Notes Repository</h2>
+        <p>Browse, download, and share study materials, lecture notes, and past papers.</p>
     </div>
 </div>
 
 <div class="card">
-    <p class="helper-text" style="margin-bottom:14px;">This section is reserved for future support for adding, uploading, buying, or selling study books and notes.</p>
+    <details>
+        <summary>+ Share a Book or Study Notes</summary>
+        <form method="POST" action="{{ url_for('student_books_notes') }}" enctype="multipart/form-data" style="margin-top:14px;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Title *</label>
+                    <input type="text" name="title" class="form-control" placeholder="e.g., DBMS Normalization Cheat Sheet" required>
+                </div>
+                <div class="form-group">
+                    <label>Subject *</label>
+                    <input type="text" name="subject" class="form-control" placeholder="e.g., Database Management" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="listing_type" class="form-control">
+                        <option value="Notes">Notes</option>
+                        <option value="Textbook">Textbook</option>
+                        <option value="Past Paper">Past Paper</option>
+                        <option value="Lab Manual">Lab Manual</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" name="description" class="form-control" placeholder="Topics covered">
+                </div>
+                <div class="form-group">
+                    <label>Attach File (Optional)</label>
+                    <input type="file" name="material_file" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,.ppt,.pptx">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Upload Resource</button>
+        </form>
+    </details>
+</div>
+
+<div class="card">
+    <form method="GET" action="{{ url_for('student_books_notes') }}" class="toolbar">
+        <div class="toolbar-group" style="flex:1; min-width:240px;">
+            <input type="text" name="q" value="{{ search_q | default('') }}" class="form-control" placeholder="Search title, subject, or description..." style="max-width:340px;">
+            <select name="category" class="form-control" style="max-width:190px;" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                {% for c in ['Notes', 'Textbook', 'Past Paper', 'Lab Manual'] %}
+                    <option value="{{ c }}" {% if selected_category == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-outline btn-sm">Search</button>
+            {% if search_q or selected_category %}
+                <a href="{{ url_for('student_books_notes') }}" class="btn btn-secondary btn-sm">Reset</a>
+            {% endif %}
+        </div>
+    </form>
+
     {% if books_notes %}
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Title</th><th>Subject</th><th>Type</th></tr></thead>
+                <thead>
+                    <tr><th>Title</th><th>Subject</th><th>Type</th><th>Shared By</th><th>Date</th><th>File</th></tr>
+                </thead>
                 <tbody>
                     {% for item in books_notes %}
-                    <tr><td>{{ item['title'] }}</td><td>{{ item['subject'] }}</td><td>{{ item['listing_type'] }}</td></tr>
+                    <tr>
+                        <td>
+                            <strong>{{ item['title'] }}</strong>
+                            {% if item['description'] %}<br><small class="helper-text">{{ item['description'] }}</small>{% endif %}
+                        </td>
+                        <td>{{ item['subject'] }}</td>
+                        <td><span class="badge badge-blue">{{ item['listing_type'] }}</span></td>
+                        <td>{{ item['uploader_name'] or item['uploader_role'] or 'Member' }}</td>
+                        <td>{{ item['created_at'][:10] if item['created_at'] else '' }}</td>
+                        <td>
+                            {% if item['file_path'] %}
+                                <a href="{{ url_for('download_book_file', book_id=item['id']) }}" class="btn btn-primary btn-sm">Download</a>
+                            {% else %}
+                                <span class="helper-text">Reference only</span>
+                            {% endif %}
+                        </td>
+                    </tr>
                     {% endfor %}
                 </tbody>
             </table>

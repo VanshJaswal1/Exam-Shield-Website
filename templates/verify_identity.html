@@ -1,90 +1,95 @@
 {% extends "base.html" %}
+{% set minimal_layout = true %}
 {% block title %}Biometric Identity Verification - ExamShield India{% endblock %}
-{% block container_class %}narrow-container{% endblock %}
+{% block container_class %}exam-container{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-        <div>
-            <h2 style="margin-bottom:4px;">Biometric Identity Verification</h2>
-            <p class="helper-text" style="margin:0;">
-                <strong>{{ title }}</strong> ({{ target_type|capitalize }}) &middot; {{ student['full_name'] }} &middot; Roll: {{ student['roll_number'] }}
-            </p>
-        </div>
-        <span class="badge badge-blue">{{ student['identity_number'] }}</span>
+<div class="page-header">
+    <div class="page-header-text">
+        <h2>Biometric Identity Verification</h2>
+        <p><strong>{{ title }}</strong> ({{ target_type|capitalize }}) &middot; {{ student['full_name'] }} &middot; Roll: {{ student['roll_number'] }}</p>
     </div>
+    <span class="badge badge-blue" style="font-size:0.85rem; padding:6px 12px;">{{ student['identity_number'] }}</span>
+</div>
 
-    <!-- Camera Status Section -->
-    <div style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; margin-bottom:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <strong style="font-size:0.9rem;">Camera Status</strong>
-            <span id="cameraStatusBadge" class="badge badge-blue">Initializing Camera...</span>
-        </div>
-        <p id="cameraHelpText" class="helper-text" style="margin-top:6px; margin-bottom:0;">
-            Ensure your face is centered and well-lit before clicking Capture &amp; Verify Identity.
-        </p>
+{% if active_perm %}
+    <div class="alert alert-success" style="flex-direction:column; align-items:flex-start;">
+        <div><strong>Teacher Permission Granted!</strong> You have temporary permission to enter this {{ target_type }} for this single attempt.</div>
+        <a href="{{ url_for('take_assessment', target_type=target_type, target_id=target_id) }}" class="btn btn-success btn-sm">Start {{ target_type|capitalize }} Now</a>
     </div>
+{% endif %}
 
-    {% if active_perm %}
-        <div class="alert alert-success" style="flex-direction:column; align-items:flex-start;">
-            <div>
-                <strong>Teacher Permission Granted!</strong> You have temporary permission to enter this {{ target_type }} for this single attempt.
+{% if locked_out %}
+    <div class="alert alert-danger" id="lockoutBanner">
+        <div><strong>Exam Locked:</strong> Maximum verification retries ({{ max_attempts }}) failed due to face mismatch. Your teacher has been notified.</div>
+    </div>
+{% endif %}
+
+<div class="split-2-1">
+    <div class="card">
+        <div class="webcam-box" id="webcamSection">
+            <div class="webcam-stage">
+                <video id="verifyVideo" autoplay playsinline muted></video>
+                <div class="face-guide-ring" aria-hidden="true"></div>
             </div>
-            <a href="{{ url_for('take_assessment', target_type=target_type, target_id=target_id) }}" class="btn btn-success btn-sm">Start {{ target_type|capitalize }} Now</a>
+            <canvas id="verifyCanvas" class="hidden"></canvas>
+            <div id="capturedPreviewBox" class="hidden" style="margin-top:14px;">
+                <p class="helper-text" style="margin-bottom:6px;"><strong>Captured Frame</strong></p>
+                <img id="capturedPreview" alt="Captured face" style="max-width:200px; border-radius:10px; border:2px solid #60a5fa;">
+            </div>
+            <div style="margin-top:16px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                <button type="button" id="retryCameraBtn" class="btn btn-secondary btn-sm">Restart Camera</button>
+                <button type="button" id="verifyFaceBtn" class="btn btn-primary btn-lg" {% if locked_out %}disabled{% endif %}>Capture &amp; Verify Identity</button>
+            </div>
         </div>
-    {% endif %}
-
-    {% if locked_out %}
-        <div class="alert alert-danger" id="lockoutBanner">
-            <div><strong>Exam Locked:</strong> Maximum verification retries ({{ max_attempts }}) failed due to face mismatch. Your teacher has been notified.</div>
-        </div>
-    {% endif %}
-
-    <div class="webcam-box" id="webcamSection">
-        <video id="verifyVideo" autoplay playsinline muted></video>
-        <canvas id="verifyCanvas" class="hidden"></canvas>
-        <div id="capturedPreviewBox" class="hidden" style="margin-top:14px;">
-            <p class="helper-text" style="margin-bottom:6px;"><strong>Captured Photograph</strong></p>
-            <img id="capturedPreview" alt="Captured face" style="max-width:220px; border-radius:10px; border:2px solid var(--primary);">
-        </div>
-
-        <div style="margin-top:16px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-            <button type="button" id="retryCameraBtn" class="btn btn-outline btn-sm">Restart Camera</button>
-            <button type="button" id="verifyFaceBtn" class="btn btn-primary" {% if locked_out %}disabled{% endif %}>Capture &amp; Verify Identity</button>
-        </div>
+        <div id="verifyFeedback" class="alert hidden" style="margin-top:16px;"></div>
     </div>
 
-    <div id="verifyFeedback" class="alert hidden" style="margin-top:16px;"></div>
-
-    <!-- Teacher Permission Box for Genuine Camera Problems -->
-    <div id="permissionBox" class="permission-action-box {% if not latest_req %}hidden{% endif %}" style="margin-top:16px;">
-        <h3 style="margin:0 0 6px; color:#92400e; font-size:1.05rem;">Camera Problem Assistance</h3>
-        <p class="helper-text" style="margin-top:0; margin-bottom:12px;">
-            If your webcam is unavailable, denied, blurry, or lighting cannot be fixed, you may request temporary teacher permission for this specific {{ target_type }}.
-        </p>
-        <div class="form-group">
-            <label for="cameraProblemSelect">Camera Problem Reason</label>
-            <select id="cameraProblemSelect" class="form-control">
-                <option value="Camera Unavailable">Camera Unavailable / Hardware Problem</option>
-                <option value="Camera Permission Denied">Camera Permission Denied</option>
-                <option value="Poor Lighting">Poor Lighting / Face Not Clear</option>
-                <option value="Blurry Webcam">Low-Quality or Blurry Webcam</option>
-            </select>
+    <div>
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0;">Proctoring Readiness</h3>
+                <span id="cameraStatusBadge" class="badge badge-blue">Initializing...</span>
+            </div>
+            <p id="cameraHelpText" class="helper-text" style="margin-top:0;">
+                Center your face inside the guide ring with even lighting before clicking Capture &amp; Verify Identity.
+            </p>
+            <hr class="section-hr" style="margin:14px 0;">
+            <div style="font-size:0.86rem; display:grid; gap:6px;">
+                <div><strong>Failed Attempts:</strong> {{ attempts }} / {{ max_attempts }}</div>
+                <div><strong>Checklist:</strong> Single face visible, no glare, camera unobstructed.</div>
+            </div>
         </div>
-        <button type="button" id="requestPermBtn" class="btn btn-primary btn-sm" {% if locked_out %}disabled{% endif %}>Request Teacher Permission</button>
 
-        <div id="permStatusMsg" class="alert alert-info {% if not latest_req %}hidden{% endif %}" style="margin-top:12px; margin-bottom:0;">
-            {% if latest_req %}
-                Current Request Status: <strong>{{ latest_req['status'] }}</strong> ({{ latest_req['camera_problem'] }})
-            {% endif %}
-        </div>
-        <div id="startExamFromPerm" class="hidden" style="margin-top:12px;">
-            <a id="startExamPermLink" href="{{ url_for('take_assessment', target_type=target_type, target_id=target_id) }}" class="btn btn-success">Start {{ target_type|capitalize }} Now</a>
-        </div>
-    </div>
+        <div id="permissionBox" class="permission-action-box {% if not latest_req %}hidden{% endif %}">
+            <h3 style="margin:0 0 6px; color:#92400e; font-size:1.02rem;">Camera Problem Assistance</h3>
+            <p class="helper-text" style="margin-top:0; margin-bottom:12px;">
+                If your webcam is unavailable, denied, or lighting cannot be fixed, request temporary teacher permission for this {{ target_type }}.
+            </p>
+            <div class="form-group">
+                <label for="cameraProblemSelect">Camera Problem Reason</label>
+                <select id="cameraProblemSelect" class="form-control">
+                    <option value="Camera Unavailable">Camera Unavailable / Hardware Problem</option>
+                    <option value="Camera Permission Denied">Camera Permission Denied</option>
+                    <option value="Poor Lighting">Poor Lighting / Face Not Clear</option>
+                    <option value="Blurry Webcam">Low-Quality or Blurry Webcam</option>
+                </select>
+            </div>
+            <button type="button" id="requestPermBtn" class="btn btn-primary btn-sm" {% if locked_out %}disabled{% endif %}>Request Teacher Permission</button>
 
-    <div style="margin-top:18px;">
-        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+            <div id="permStatusMsg" class="alert alert-info {% if not latest_req %}hidden{% endif %}" style="margin-top:12px; margin-bottom:0;">
+                {% if latest_req %}
+                    Current Request Status: <strong>{{ latest_req['status'] }}</strong> ({{ latest_req['camera_problem'] }})
+                {% endif %}
+            </div>
+            <div id="startExamFromPerm" class="hidden" style="margin-top:12px;">
+                <a id="startExamPermLink" href="{{ url_for('take_assessment', target_type=target_type, target_id=target_id) }}" class="btn btn-success btn-block">Start {{ target_type|capitalize }} Now</a>
+            </div>
+        </div>
+
+        <div style="margin-top:14px;">
+            <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+        </div>
     </div>
 </div>
 {% endblock %}
@@ -112,15 +117,12 @@
     const pollPermUrl = "{{ url_for('api_student_permission_status', target_type=target_type, target_id=target_id) }}";
 
     let stream = null;
-    let cameraReady = false;
     let pollTimer = null;
 
     function setCameraStatus(text, badgeType, guidance) {
         statusBadge.textContent = text;
         statusBadge.className = "badge " + badgeType;
-        if (guidance) {
-            helpText.textContent = guidance;
-        }
+        if (guidance) helpText.textContent = guidance;
     }
 
     function showFeedback(type, message) {
@@ -133,46 +135,33 @@
         permBox.classList.remove("hidden");
         if (defaultReason) {
             for (const opt of problemSelect.options) {
-                if (opt.value === defaultReason) {
-                    problemSelect.value = defaultReason;
-                    break;
-                }
+                if (opt.value === defaultReason) { problemSelect.value = defaultReason; break; }
             }
         }
     }
 
     async function initWebcam() {
-        cameraReady = false;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             setCameraStatus("Camera Unavailable", "badge-red", "Browser webcam API is unavailable on this device.");
             showPermissionOption("Camera Unavailable");
             return;
         }
         try {
-            if (stream) {
-                stream.getTracks().forEach(t => t.stop());
-            }
-            stream = await navigator.mediaDevices.getUserMedia({
-                video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
-                audio: false
-            });
+            if (stream) stream.getTracks().forEach(t => t.stop());
+            stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" }, audio: false });
             video.srcObject = stream;
             await new Promise((resolve) => {
-                if (video.readyState >= 1 && video.videoWidth > 0) {
-                    resolve();
-                } else {
-                    video.onloadedmetadata = () => resolve();
-                }
+                if (video.readyState >= 1 && video.videoWidth > 0) resolve();
+                else video.onloadedmetadata = () => resolve();
             });
             await video.play();
-            cameraReady = true;
             setCameraStatus("Camera Working", "badge-green", "Webcam is active. Look straight at the camera and click Capture & Verify Identity.");
         } catch (err) {
             if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
-                setCameraStatus("Camera Permission Denied", "badge-red", "Camera access was denied in your browser. Allow permission and click Restart Camera, or request teacher permission.");
+                setCameraStatus("Camera Permission Denied", "badge-red", "Camera access was denied. Allow permission and restart, or request teacher permission.");
                 showPermissionOption("Camera Permission Denied");
             } else {
-                setCameraStatus("Camera Unavailable", "badge-red", "No working webcam was found (" + err.message + "). You may request teacher permission.");
+                setCameraStatus("Camera Unavailable", "badge-red", "No working webcam was found (" + err.message + ").");
                 showPermissionOption("Camera Unavailable");
             }
         }
@@ -184,14 +173,12 @@
         const w = video.videoWidth || 640;
         const h = video.videoHeight || 480;
         if (!stream || video.readyState < 2 || !video.videoWidth) {
-            setCameraStatus("Camera Unavailable", "badge-red", "Webcam feed is not ready yet. Click Restart Camera or request teacher permission.");
+            setCameraStatus("Camera Unavailable", "badge-red", "Webcam feed is not ready yet.");
             showPermissionOption("Camera Unavailable");
             return;
         }
-
         verifyBtn.disabled = true;
         verifyBtn.textContent = "Verifying...";
-
         canvas.width = w;
         canvas.height = h;
         canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -206,24 +193,20 @@
                 body: JSON.stringify({ image_data: imageData })
             });
             const data = await resp.json();
-
             if (data.verified) {
                 setCameraStatus("Camera Working", "badge-green", "Identity Verified!");
                 showFeedback("success", data.message + " Redirecting to exam...");
                 setTimeout(() => { window.location.href = data.redirect_url; }, 1000);
                 return;
             }
-
             if (data.camera_problem) {
                 setCameraStatus(data.camera_status || "Face Not Clear", "badge-yellow", data.message);
-                showFeedback("warning", data.message + " Please adjust lighting/camera and retry, or request teacher permission below.");
+                showFeedback("warning", data.message + " Adjust lighting/camera and retry, or request teacher permission.");
                 showPermissionOption(data.camera_status === "Poor Lighting" ? "Poor Lighting" : "Blurry Webcam");
                 verifyBtn.disabled = false;
                 verifyBtn.textContent = "Capture & Verify Identity";
                 return;
             }
-
-            // Face mismatch
             setCameraStatus("Verification Failed", "badge-red", "Captured face did not match the registered student.");
             showFeedback("danger", data.message);
             if (data.locked) {
@@ -262,9 +245,7 @@
                 permStatusMsg.textContent = data.message;
                 permStatusMsg.classList.remove("hidden");
             }
-        } catch (e) {
-            // ignore transient errors
-        }
+        } catch (e) {}
     }
 
     requestPermBtn.addEventListener("click", async function() {
@@ -280,9 +261,7 @@
             if (data.ok) {
                 permStatusMsg.className = "alert alert-info";
                 permStatusMsg.textContent = data.message;
-                if (!pollTimer) {
-                    pollTimer = setInterval(pollPermissionStatus, 3000);
-                }
+                if (!pollTimer) pollTimer = setInterval(pollPermissionStatus, 3000);
             } else {
                 permStatusMsg.className = "alert alert-danger";
                 permStatusMsg.textContent = data.message;
@@ -299,7 +278,6 @@
     {% if latest_req and latest_req['status'] == 'Pending' %}
         pollTimer = setInterval(pollPermissionStatus, 3000);
     {% endif %}
-
     initWebcam();
 })();
 </script>
